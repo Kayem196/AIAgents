@@ -47,6 +47,17 @@ jobs:
       - name: Install Claude Code CLI
         run: npm install --global "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}"
 
+      - name: Install the shell sandbox
+        # Cases that grant Bash run it inside Claude Code's sandbox, which on Linux needs bubblewrap + socat.
+        # Without them every run is refused before it starts. Ubuntu 24.04 also restricts unprivileged
+        # user namespaces via AppArmor, which bubblewrap needs; relaxing it on this throwaway runner is safe.
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq bubblewrap socat
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+          bwrap --ro-bind / / --dev /dev --proc /proc true \
+            || { echo "::error::bubblewrap can't create a sandbox on this runner"; exit 1; }
+
       - name: Run evals
         env:
           OAUTH: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
