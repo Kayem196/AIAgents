@@ -1,0 +1,14 @@
+{
+  "name": "devpipe-marketplace",
+  "owner": {
+    "name": "Kahlil Morrison"
+  },
+  "description": "Personal marketplace for the devpipe AI software-engineering pipeline.",
+  "plugins": [
+    {
+      "name": "devpipe",
+      "source": "./plugins/devpipe",
+      "description": "Specialist subagents for every stage of the software lifecycle, orchestrated with human approval gates."
+    }
+  ]
+}
