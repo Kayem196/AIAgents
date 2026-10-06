@@ -1,0 +1,45 @@
+# Monthly, deterministic (no AI) check of the versions and EOL dates the stack packs rely on.
+# Opens (or comments on) a single `version-drift` issue when something needs a human look.
+name: Monthly version check
+
+on:
+  schedule:
+    - cron: "17 6 1 * *"   # 06:17 UTC on the 1st of each month
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check versions
+        id: check
+        shell: pwsh
+        env:
+          GITHUB_TOKEN: ${{ github.token }}   # raises the GitHub API rate limit for release lookups
+        run: ./maintenance/Check-StackVersions.ps1 -ReportPath drift.md
+
+      - name: Open or update the drift issue
+        if: steps.check.outputs.attention == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh label create version-drift --color FBCA04 --description "Stack pack versions or EOL dates moved" 2>/dev/null || true
+          existing=$(gh issue list --label version-drift --state open --json number --jq '.[0].number // empty')
+          if [ -n "$existing" ]; then
+            gh issue comment "$existing" --body-file drift.md
+          else
+            gh issue create --title "Stack packs: version drift ($(date -u +%Y-%m))" --label version-drift --body-file drift.md
+          fi
+
+      - name: Summary
+        if: always()
+        run: cat drift.md >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true

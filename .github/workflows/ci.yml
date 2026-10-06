@@ -1,0 +1,55 @@
+# Free, deterministic checks on every push: plugin schema validation plus the Pester suite
+# (version-check logic, plugin structure contracts and eval-case format). No model calls.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:   # PRs opened by the quarterly review use GITHUB_TOKEN, which doesn't trigger workflows; run this by hand on them.
+
+permissions:
+  contents: read
+
+env:
+  CLAUDE_CODE_VERSION: "2.1.288"   # pinned; bump deliberately (the quarterly review checks it)
+
+jobs:
+  validate:
+    name: Validate plugin
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 24
+      - name: Install Claude Code CLI
+        # The package's postinstall links the native binary, so scripts can't be disabled for it.
+        run: npm install --global "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}"
+      - name: Validate marketplace and plugin (no auth needed)
+        run: |
+          claude plugin validate . --strict
+          claude plugin validate plugins/devpipe --strict
+
+  pester:
+    name: Pester tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Run Pester
+        shell: pwsh
+        run: |
+          Install-PSResource -Name Pester -Version '[6.2.0,7.0.0)' -Repository PSGallery -TrustRepository -Quiet
+          Import-Module Pester -MinimumVersion 6.2.0
+          $c = New-PesterConfiguration
+          $c.Run.Path = 'maintenance/tests'
+          $c.Run.Exit = $true
+          $c.Output.Verbosity = 'Detailed'
+          $c.Output.CIFormat = 'GithubActions'
+          Invoke-Pester -Configuration $c

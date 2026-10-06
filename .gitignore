@@ -13,3 +13,10 @@ desktop.ini
 *.pfx
 *.pem
 *.key
+
+# Maintenance / eval output
+.review/
+plugins/devpipe/evals/results/
+eval-results.json
+eval-report.html
+drift.md

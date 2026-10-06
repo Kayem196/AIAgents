@@ -1,0 +1,12 @@
+# Keeps the SHA-pinned GitHub Actions current. Dependabot updates the pin and the version comment together.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7   # don't adopt a release until it has been out a week (supply-chain hygiene)
+    groups:
+      actions:
+        patterns: ["*"]

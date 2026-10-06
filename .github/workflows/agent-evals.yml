@@ -1,0 +1,85 @@
+# Behavioural regression tests for the agents (`claude plugin eval`). These make real model calls,
+# so they run only on demand: manually, or by adding the `run-evals` label to a PR.
+# Auth: add ONE repository secret: CLAUDE_CODE_OAUTH_TOKEN (from `claude setup-token`, uses your
+# Pro/Max subscription) or ANTHROPIC_API_KEY (pay-as-you-go API billing).
+name: Agent evals
+
+on:
+  workflow_dispatch:
+    inputs:
+      case:
+        description: "Case name glob (blank = all cases)"
+        required: false
+        default: ""
+      runs:
+        description: "Runs per case (blank = each case's own setting)"
+        required: false
+        default: ""
+      max_cost_usd:
+        description: "Hard cost ceiling in USD"
+        required: false
+        default: "15"
+  pull_request:
+    types: [labeled]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: evals-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CLAUDE_CODE_VERSION: "2.1.288"
+
+jobs:
+  evals:
+    if: github.event_name == 'workflow_dispatch' || github.event.label.name == 'run-evals'
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 24
+      - name: Install Claude Code CLI
+        run: npm install --global "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}"
+
+      - name: Run evals
+        env:
+          OAUTH: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          APIKEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          CASE: ${{ inputs.case }}
+          RUNS: ${{ inputs.runs }}
+          MAX_COST: ${{ inputs.max_cost_usd || '15' }}
+        run: |
+          # Export only the credential that exists, so an empty variable can't shadow the real one.
+          if [ -n "$OAUTH" ]; then export CLAUDE_CODE_OAUTH_TOKEN="$OAUTH"; fi
+          if [ -n "$APIKEY" ]; then export ANTHROPIC_API_KEY="$APIKEY"; fi
+          if [ -z "$OAUTH$APIKEY" ]; then
+            echo "::error::Add a CLAUDE_CODE_OAUTH_TOKEN or ANTHROPIC_API_KEY repository secret first (see README > Maintenance)."
+            exit 1
+          fi
+          # Scaffold scripts are ours (they only create fixture files), so --scaffold is safe here.
+          # Threshold 0.75 tolerates one flaky LLM-judged grader per case without hiding a real regression.
+          args=(plugin eval plugins/devpipe
+                --trust-plugin --scaffold --ablation none --no-publish
+                --threshold 0.75 --max-cost-usd "$MAX_COST"
+                --json eval-results.json --report eval-report.html
+                --allow-tools Write Edit Bash)
+          if [ -n "$CASE" ]; then args+=(--case "$CASE"); fi
+          if [ -n "$RUNS" ]; then args+=(--runs "$RUNS"); fi
+          claude "${args[@]}"
+
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: eval-results
+          path: |
+            eval-results.json
+            eval-report.html
+          if-no-files-found: ignore
+          retention-days: 30

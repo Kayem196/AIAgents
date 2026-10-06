@@ -1,0 +1,110 @@
+# Quarterly AI-assisted review of the stack packs (and the standards the agents cite) against current
+# vendor guidance. Proposes changes as a PR for a human to review; never merges anything itself.
+#
+# Security design: the job where Claude reads arbitrary web pages has a READ-ONLY token and its only
+# output is a patch file. A separate job with no AI applies the patch and opens the PR. A prompt
+# injection in a web page therefore can't push code or touch the repo directly.
+#
+# Setup (once): add a CLAUDE_CODE_OAUTH_TOKEN or ANTHROPIC_API_KEY repository secret, and enable
+# Settings > Actions > General > "Allow GitHub Actions to create and approve pull requests".
+name: Quarterly guidance review
+
+on:
+  schedule:
+    - cron: "23 7 2 1,4,7,10 *"   # 07:23 UTC on the 2nd of Jan, Apr, Jul, Oct (after the monthly version check)
+  workflow_dispatch:
+    inputs:
+      scope:
+        description: 'Packs to review: "all" or a comma list, e.g. "luau,python"'
+        required: false
+        default: "all"
+
+concurrency:
+  group: quarterly-review
+  cancel-in-progress: false
+
+jobs:
+  review:
+    name: Review (read-only)
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    permissions:
+      contents: read
+      issues: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Current version-check report
+        shell: pwsh
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          New-Item -ItemType Directory -Force .review | Out-Null
+          ./maintenance/Check-StackVersions.ps1 -ReportPath .review/drift.md
+
+      - name: Claude reviews the packs
+        uses: anthropics/claude-code-action@cab360f6565aa35a51d6ce9e43f1f4287c0a32ea # v1.0.241
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          github_token: ${{ github.token }}
+          prompt: |
+            Follow maintenance/REVIEW.md exactly.
+            Scope: ${{ inputs.scope || 'all' }}
+            Today's deterministic version-check report is at .review/drift.md.
+          claude_args: >-
+            --model opus
+            --max-turns 200
+            --allowedTools "Read,Write,Edit,Glob,Grep,WebSearch,WebFetch,Agent,Bash(pwsh -NoProfile -File ./maintenance/Check-StackVersions.ps1 -UpdateBaseline)"
+
+      - name: Package the proposed changes
+        run: |
+          # Content only: workflow changes are never taken from an AI run (pin bumps are listed in the summary instead).
+          git add -A -- plugins maintenance CHANGELOG.md README.md
+          git diff --cached --binary > .review/changes.patch
+          if [ ! -s .review/changes.patch ]; then echo "No changes proposed."; fi
+          test -f .review/summary.md || echo "The review produced no summary." > .review/summary.md
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: review
+          path: .review/
+          include-hidden-files: true
+          retention-days: 30
+
+  open-pr:
+    name: Open PR (no AI)
+    needs: review
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: review
+          path: ${{ runner.temp }}/review
+      - name: Apply patch and open PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REVIEW_DIR: ${{ runner.temp }}/review
+        run: |
+          if [ ! -s "$REVIEW_DIR/changes.patch" ]; then
+            echo "No changes proposed; nothing to open." >> "$GITHUB_STEP_SUMMARY"
+            cat "$REVIEW_DIR/summary.md" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          branch="review/$(date -u +%Y-%m-%d)-${GITHUB_RUN_ID}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          git apply --index "$REVIEW_DIR/changes.patch"
+          git commit -m "Quarterly guidance review $(date -u +%Y-%m-%d)"
+          git push origin "$branch"
+          gh pr create --base main --head "$branch" \
+            --title "Quarterly guidance review $(date -u +%Y-%m-%d)" \
+            --body-file "$REVIEW_DIR/summary.md"

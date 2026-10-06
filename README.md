@@ -7,7 +7,7 @@ A Claude Code plugin with a specialist agent for each stage of building software
 
  0. Intake + triage  (orchestrator) stack, size tier, git prefs
  1. product-analyst  opus    → 01-requirements.md   stories + testable acceptance criteria
- 2. scope-guardian   sonnet  → 02-scope.md          MVP cut, deferred, scope traps
+ 2. scope-guardian   opus    → 02-scope.md          MVP cut, deferred, scope traps
     ⛔ GATE A: you approve the scope
  3. architect        opus    → 03-architecture.md   components, contracts, ADRs
  4. threat-modeler   opus    → 04-threats.md        STRIDE, security requirements (SR-xx)
@@ -23,7 +23,7 @@ A Claude Code plugin with a specialist agent for each stage of building software
  8. docs-writer      sonnet  → README, CHANGELOG, release checklist
 ```
 
-Opus does the work where a mistake carries through every later stage (requirements, design, security, planning, review, debugging). Sonnet does well-specified execution, where the reviewer catches mistakes.
+Opus does the work where a mistake carries through every later stage (requirements, scope, design, security, planning, review, debugging). Sonnet does well-specified execution, where the reviewer catches mistakes.
 
 ## Sizing: which stages run
 
@@ -45,11 +45,12 @@ Work that handles auth, secrets, purchases, persistence, a player economy, or te
 claude --plugin-dir "./plugins/devpipe"
 ```
 
-**Install permanently** from a local clone:
+**Install permanently** from GitHub (private repo: git on that machine must be signed in to the owning account):
 ```bash
-claude plugin marketplace add "C:/path/to/ai-dev-pipeline"
+claude plugin marketplace add Kayem196/AIAgents
 claude plugin install devpipe@devpipe-marketplace
 ```
+Or from a local clone: `claude plugin marketplace add "C:/path/to/AIAgents"`.
 Inside a session the equivalents are `/plugin marketplace add <path>` and `/plugin install devpipe@devpipe-marketplace`. Check the plugin after editing it with `claude plugin validate ./plugins/devpipe`.
 
 **Updating:**
@@ -90,7 +91,46 @@ plugins/devpipe/
   skills/ship/       orchestrator (/devpipe:ship)
   skills/new-agent/  agent factory (/devpipe:new-agent)
   stacks/        luau.md, typescript.md, python.md, powershell.md, microsoft-graph.md
+  evals/         behavioural regression tests (claude plugin eval)
+maintenance/
+  Check-StackVersions.ps1, versions.json   monthly version / EOL check (no AI)
+  REVIEW.md                                instructions for the quarterly AI review
+  tests/                                   Pester: script logic, plugin contracts, eval format
+docs/audits/     dated audit and fact-check reports (sources for every pack claim)
+.github/         CI, monthly version check, agent evals, quarterly review, Dependabot
 ```
+
+## Testing and maintenance
+
+Best practice moves, and prompt changes can quietly make an agent worse, so the repo checks itself at three levels:
+
+| What | When | Cost | Catches |
+|---|---|---|---|
+| **CI** (`ci.yml`): `claude plugin validate --strict` + Pester | Every push and PR | Free | Broken frontmatter, a missing return block, the orchestrator naming an agent or pack that doesn't exist, packs missing sections or not verified in 200 days, malformed eval cases, version-check logic bugs |
+| **Version check** (`version-check.yml`) | 1st of each month | Free, no AI | New majors/minors of ~50 tracked tools, and runtimes nearing end of life. Opens or updates one `version-drift` issue. It can't invent an update. |
+| **Agent evals** (`agent-evals.yml`) | On demand, or add the `run-evals` label to a PR | Model usage (capped by `max_cost_usd`) | Behaviour regressions: the architect trusting the client or over-building, the threat modeler missing over-privileged Graph permissions, the scope guardian not cutting, the reviewer rubber-stamping *or* over-blocking, the auditor leaking a secret into its report |
+| **Quarterly review** (`quarterly-review.yml`) | 2nd of Jan/Apr/Jul/Oct, or on demand | Model usage | Guidance changes that aren't version bumps (deprecations, new standards editions, platform policy). Opens a PR with sources for every change; never merges. |
+
+**One-time setup on GitHub:**
+1. Add **one** repository secret (Settings → Secrets and variables → Actions):
+   - `CLAUDE_CODE_OAUTH_TOKEN`: run `claude setup-token` on your own machine and paste the result. This uses your Pro/Max subscription.
+   - or `ANTHROPIC_API_KEY`: pay-as-you-go API billing.
+2. Settings → Actions → General → enable **"Allow GitHub Actions to create and approve pull requests"** (for the quarterly review PR).
+3. Create a `run-evals` label (Issues → Labels).
+
+**Running things locally:**
+```bash
+pwsh ./maintenance/Check-StackVersions.ps1                  # version/EOL report
+pwsh -c "Invoke-Pester maintenance/tests"                   # needs Pester 5+
+claude plugin eval plugins/devpipe --scaffold --ablation none --runs 1 --allow-tools Write Edit Bash --case "code-reviewer-*"
+```
+The eval setup scripts are Bash (Git Bash on Windows), and the reviewer fixtures run `python3`. On Windows, make sure `python3` resolves to a real Python, not the Microsoft Store alias.
+
+**When the version check opens an issue:** read the release notes for each item, update the pack's guidance if it changes what an agent should do, update the pack's "Last verified" date, then run `./maintenance/Check-StackVersions.ps1 -UpdateBaseline` in the same PR.
+
+**When you change an agent prompt:** run the evals for that agent (`--case "architect-*"`, or label the PR), and add a new case whenever a real run shows an agent doing something wrong. That's how the suite comes to reflect your projects, not just generic best practice.
+
+**Security of the automation:** every action is pinned to a commit SHA and kept current by Dependabot with a 7-day cooldown. In the quarterly review, the job where Claude reads web pages has a read-only token and only produces a patch; a separate job with no AI opens the PR and can't change workflow files. Prompt injection in a fetched page can't push code.
 
 ## Extending
 - **New specialist:** `/devpipe:new-agent "a UX/game-feel reviewer that critiques player-facing flows"`. To make it a pipeline stage, add a step to `skills/ship/SKILL.md` and say which tiers run it.

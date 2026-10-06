@@ -1,0 +1,462 @@
+{
+  "$comment": "Tools and runtimes the stack packs make version-sensitive claims about. Check-StackVersions.ps1 compares the latest release with 'baseline' (what the packs were last verified against). 'track' sets the smallest drift reported: major | minor | patch. For 0.x versions a minor bump counts as major. eol items: 'watch' lists release cycles the packs mention; the check warns as their end-of-life approaches. After updating a pack, re-baseline with: ./maintenance/Check-StackVersions.ps1 -UpdateBaseline",
+  "items": [
+    {
+      "id": "python",
+      "pack": "python",
+      "source": "eol",
+      "ref": "python",
+      "track": "minor",
+      "watch": [
+        "3.14",
+        "3.13",
+        "3.12",
+        "3.11"
+      ],
+      "baseline": "3.14",
+      "baselineDate": "2026-10-06"
+    },
+    {
+      "id": "uv",
+      "pack": "python",
+      "source": "pypi",
+      "ref": "uv",
+      "track": "minor",
+      "baseline": "0.12.23",
+      "baselineDate": "2026-10-06"
+    },
+    {
+      "id": "ruff",
+      "pack": "python",
+      "source": "pypi",
+      "ref": "ruff",
+      "track": "minor",
+      "baseline": "0.16.10",
+      "baselineDate": "2026-10-06"
+    },
+    {
+      "id": "pyright",
+      "pack": "python",
+      "source": "pypi",
+      "ref": "pyright",
+      "track": "major",
+      "baseline": "1.1.414",
+      "baselineDate": "2026-10-06"
+    },
+    {
+      "id": "pyrefly",
+      "pack": "python",
+      "source": "pypi",
+      "ref": "pyrefly",
+      "track": "major",
+      "baseline": "1.3.2",
+      "baselineDate": "2026-10-06"
+    },
+    {
+      "id": "mypy",
+      "pack": "python",
+      "source": "pypi",
+      "ref": "mypy",
+      "track": "major",
+      "baseline": "2.4.0",
+      "baselineDate": "2026-10-06"
+    },
+    {
+      "id": "ty",
+      "pack": "python",
+      "source": "pypi",
+      "ref": "ty",
+      "track": "minor",
+      "baseline": "0.0.84",
+      "baselineDate": "2026-10-06"
+    },
+    {
+      "id": "pytest",
+      "pack": "python",
+      "source": "pypi",
+      "ref": "pytest",
+      "track": "major",
+      "baseline": "9.1.1",
+      "baselineDate": "2026-10-06"
+    },
+    {
+      "id": "pydantic",
+      "pack": "python",
+      "source": "pypi",
+      "ref": "pydantic",
+      "track": "major",
+      "baseline": "2.13.5",
+      "baselineDate": "2026-10-06"
+    },
+    {
+      "id": "fastapi",
+      "pack": "python",
+      "source": "pypi",
+      "ref": "fastapi",
+      "track": "minor",
+      "baseline": "0.142.2",
+      "baselineDate": "2026-10-06"
+    },
+    {
+      "id": "httpx2",
+      "pack": "python",
+      "source": "pypi",
+      "ref": "httpx2",
+      "track": "major",
+      "baseline": "2.13.1",
+      "baselineDate": "2026-10-06"
+    },
+    {
+      "id": "nodejs",
+      "pack": "typescript",
+      "source": "eol",
+      "ref": "nodejs",
+      "track": "major",
+      "watch": [
+        "26",
+        "24",
+        "22"
+      ],
+      "baseline": "26",
+      "baselineDate": "2026-10-06"
+    },
+    {
+      "id": "typescript",
+      "pack": "typescript",
+      "source": "npm",
+      "ref": "typescript",
+      "track": "minor",
+      "baseline": "7.0.2",
+      "baselineDate": "2026-10-06"
+    },
+    {
+      "id": "pnpm",
+      "pack": "typescript",
+      "source": "npm",
+      "ref": "pnpm",
+      "track": "major",
+      "baseline": "12.9.1",
+      "baselineDate": "2026-10-06"
+    },
+    {
+      "id": "npm",
+      "pack": "typescript",
+      "source": "npm",
+      "ref": "npm",
+      "track": "major",
+      "baseline": "12.2.0",
+      "baselineDate": "2026-10-06"
+    },
+    {
+      "id": "vite",
+      "pack": "typescript",
+      "source": "npm",
+      "ref": "vite",
+      "track": "major",
+      "baseline": "8.3.3",
+      "baselineDate": "2026-10-06"
+    },
+    {
+      "id": "react",
+      "pack": "typescript",
+      "source": "npm",
+      "ref": "react",
+      "track": "major",
+      "baseline": "19.3.0",
+      "baselineDate": "2026-10-06"
+    },
+    {
+      "id": "next",
+      "pack": "typescript",
+      "source": "npm",
+      "ref": "next",
+      "track": "major",
+      "baseline": "16.4.0",
+      "baselineDate": "2026-10-06"
+    },
+    {
+      "id": "hono",
+      "pack": "typescript",
+      "source": "npm",
+      "ref": "hono",
+      "track": "major",
+      "baseline": "4.13.13",
+      "baselineDate": "2026-10-06"
+    },
+    {
+      "id": "fastify",
+      "pack": "typescript",
+      "source": "npm",
+      "ref": "fastify",
+      "track": "major",
+      "baseline": "5.12.5",
+      "baselineDate": "2026-10-06"
+    },
+    {
+      "id": "zod",
+      "pack": "typescript",
+      "source": "npm",
+      "ref": "zod",
+      "track": "major",
+      "baseline": "4.6.5",
+      "baselineDate": "2026-10-06"
+    },
+    {
+      "id": "drizzle-orm",
+      "pack": "typescript",
+      "source": "npm",
+      "ref": "drizzle-orm",
+      "track": "minor",
+      "baseline": "0.45.3",
+      "baselineDate": "2026-10-06"
+    },
+    {
+      "id": "prisma",
+      "pack": "typescript",
+      "source": "npm",
+      "ref": "prisma",
+      "track": "major",
+      "baseline": "8.0.0-rc.20",
+      "baselineDate": "2026-10-06"
+    },
+    {
+      "id": "eslint",
+      "pack": "typescript",
+      "source": "npm",
+      "ref": "eslint",
+      "track": "major",
+      "baseline": "10.12.0",
+      "baselineDate": "2026-10-06"
+    },
+    {
+      "id": "biome",
+      "pack": "typescript",
+      "source": "npm",
+      "ref": "@biomejs/biome",
+      "track": "major",
+      "baseline": "2.5.15",
+      "baselineDate": "2026-10-06"
+    },
+    {
+      "id": "oxlint",
+      "pack": "typescript",
+      "source": "npm",
+      "ref": "oxlint",
+      "track": "major",
+      "baseline": "1.87.0",
+      "baselineDate": "2026-10-06"
+    },
+    {
+      "id": "vitest",
+      "pack": "typescript",
+      "source": "npm",
+      "ref": "vitest",
+      "track": "major",
+      "baseline": "5.0.3",
+      "baselineDate": "2026-10-06"
+    },
+    {
+      "id": "playwright",
+      "pack": "typescript",
+      "source": "npm",
+      "ref": "@playwright/test",
+      "track": "major",
+      "baseline": "1.63.0",
+      "baselineDate": "2026-10-06"
+    },
+    {
+      "id": "better-auth",
+      "pack": "typescript",
+      "source": "npm",
+      "ref": "better-auth",
+      "track": "major",
+      "baseline": "1.7.7",
+      "baselineDate": "2026-10-06"
+    },
+    {
+      "id": "powershell",
+      "pack": "powershell",
+      "source": "eol",
+      "ref": "powershell",
+      "track": "minor",
+      "watch": [
+        "7.6",
+        "7.5",
+        "7.4"
+      ],
+      "baseline": "7.6",
+      "baselineDate": "2026-10-06"
+    },
+    {
+      "id": "pester",
+      "pack": "powershell",
+      "source": "psgallery",
+      "ref": "Pester",
+      "track": "major",
+      "baseline": "6.2.0",
+      "baselineDate": "2026-10-06"
+    },
+    {
+      "id": "psscriptanalyzer",
+      "pack": "powershell",
+      "source": "psgallery",
+      "ref": "PSScriptAnalyzer",
+      "track": "minor",
+      "baseline": "1.25.0",
+      "baselineDate": "2026-10-06"
+    },
+    {
+      "id": "psresourceget",
+      "pack": "powershell",
+      "source": "psgallery",
+      "ref": "Microsoft.PowerShell.PSResourceGet",
+      "track": "major",
+      "baseline": "1.2.0",
+      "baselineDate": "2026-10-06"
+    },
+    {
+      "id": "graph-powershell",
+      "pack": "microsoft-graph",
+      "source": "psgallery",
+      "ref": "Microsoft.Graph.Authentication",
+      "track": "major",
+      "baseline": "2.41.1",
+      "baselineDate": "2026-10-06"
+    },
+    {
+      "id": "exchange-online",
+      "pack": "microsoft-graph",
+      "source": "psgallery",
+      "ref": "ExchangeOnlineManagement",
+      "track": "minor",
+      "baseline": "3.10.1",
+      "baselineDate": "2026-10-06"
+    },
+    {
+      "id": "entra-powershell",
+      "pack": "microsoft-graph",
+      "source": "psgallery",
+      "ref": "Microsoft.Entra",
+      "track": "minor",
+      "baseline": "1.3.0",
+      "baselineDate": "2026-10-06"
+    },
+    {
+      "id": "msgraph-sdk-python",
+      "pack": "microsoft-graph",
+      "source": "pypi",
+      "ref": "msgraph-sdk",
+      "track": "major",
+      "baseline": "1.63.0",
+      "baselineDate": "2026-10-06"
+    },
+    {
+      "id": "azure-identity-py",
+      "pack": "microsoft-graph",
+      "source": "pypi",
+      "ref": "azure-identity",
+      "track": "major",
+      "baseline": "1.26.0",
+      "baselineDate": "2026-10-06"
+    },
+    {
+      "id": "msgraph-sdk-ts",
+      "pack": "microsoft-graph",
+      "source": "npm",
+      "ref": "@microsoft/msgraph-sdk",
+      "track": "minor",
+      "baseline": "1.0.0-preview.90",
+      "baselineDate": "2026-10-06"
+    },
+    {
+      "id": "graph-client-js",
+      "pack": "microsoft-graph",
+      "source": "npm",
+      "ref": "@microsoft/microsoft-graph-client",
+      "track": "major",
+      "baseline": "3.0.7",
+      "baselineDate": "2026-10-06"
+    },
+    {
+      "id": "msal-node",
+      "pack": "microsoft-graph",
+      "source": "npm",
+      "ref": "@azure/msal-node",
+      "track": "major",
+      "baseline": "7.0.1",
+      "baselineDate": "2026-10-06"
+    },
+    {
+      "id": "rojo",
+      "pack": "luau",
+      "source": "github",
+      "ref": "rojo-rbx/rojo",
+      "track": "minor",
+      "baseline": "v7.7.1",
+      "baselineDate": "2026-10-06"
+    },
+    {
+      "id": "rokit",
+      "pack": "luau",
+      "source": "github",
+      "ref": "rojo-rbx/rokit",
+      "track": "minor",
+      "baseline": "v1.2.0",
+      "baselineDate": "2026-10-06"
+    },
+    {
+      "id": "wally",
+      "pack": "luau",
+      "source": "github",
+      "ref": "UpliftGames/wally",
+      "track": "minor",
+      "baseline": "v0.3.2",
+      "baselineDate": "2026-10-06"
+    },
+    {
+      "id": "selene",
+      "pack": "luau",
+      "source": "github",
+      "ref": "Kampfkarren/selene",
+      "track": "minor",
+      "baseline": "0.32.0",
+      "baselineDate": "2026-10-06"
+    },
+    {
+      "id": "stylua",
+      "pack": "luau",
+      "source": "github",
+      "ref": "JohnnyMorganz/StyLua",
+      "track": "minor",
+      "baseline": "v2.5.2",
+      "baselineDate": "2026-10-06"
+    },
+    {
+      "id": "luau-lsp",
+      "pack": "luau",
+      "source": "github",
+      "ref": "JohnnyMorganz/luau-lsp",
+      "track": "major",
+      "baseline": "1.70.1",
+      "baselineDate": "2026-10-06"
+    },
+    {
+      "id": "lune",
+      "pack": "luau",
+      "source": "github",
+      "ref": "lune-org/lune",
+      "track": "major",
+      "baseline": "v0.10.5",
+      "baselineDate": "2026-10-06"
+    },
+    {
+      "id": "jest-lua",
+      "pack": "luau",
+      "source": "github",
+      "ref": "jsdotlua/jest-lua",
+      "track": "major",
+      "baseline": "v3.10.0",
+      "baselineDate": "2026-10-06"
+    }
+  ]
+}

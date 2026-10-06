@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: scope-guardian-feature-creep
+context:
+  scaffold_script: scaffold.sh

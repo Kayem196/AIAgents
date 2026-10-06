@@ -4,6 +4,19 @@ All notable changes to devpipe. Format: [Keep a Changelog](https://keepachangelo
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-10-06
+Self-maintenance: the repo now tests the agents and keeps the stack packs current.
+
+### Added
+- **Agent evals** (`plugins/devpipe/evals/`, 7 cases for `claude plugin eval`): architect (Roblox server authority and proportionality; M365 offboarding design), threat-modeler (over-privileged Graph app), scope-guardian (feature creep), code-reviewer (rejects a weakened security test; approves a clean change), security-auditor (secret in git history; never echoes the secret)
+- **Monthly version check** (`maintenance/Check-StackVersions.ps1` + `versions.json`, ~50 tracked tools and runtimes): deterministic, opens one `version-drift` issue
+- **Quarterly guidance review** workflow: Claude re-verifies the packs against primary sources and opens a PR. The web-reading job is read-only; a separate non-AI job opens the PR.
+- **CI**: `claude plugin validate --strict` and Pester suites for the version-check logic, plugin structure contracts and eval-case format
+- Dependabot for SHA-pinned GitHub Actions, with a 7-day cooldown
+
+### Fixed
+- README listed scope-guardian on Sonnet (it moved to Opus in 0.2.0)
+
 ## [0.2.0] - 2026-10-06
 Specialist-grade audit of every agent, skill and stack pack against current vendor and standards-body guidance, then an independent fact-check of the claims.
 
