@@ -75,8 +75,10 @@ jobs:
           fi
           # Scaffold scripts are ours (they only create fixture files), so --scaffold is safe here.
           # Threshold 0.75 tolerates one flaky LLM-judged grader per case without hiding a real regression.
+          # --concurrency 4: cases are independent sandboxes, so run four at once (wall-clock ~4x faster;
+          # they share the account's rate limit, so going higher mostly just queues).
           args=(plugin eval plugins/devpipe
-                --trust-plugin --scaffold --ablation none --no-publish
+                --trust-plugin --scaffold --ablation none --no-publish --concurrency 4
                 --threshold 0.75 --max-cost-usd "$MAX_COST"
                 --json eval-results.json --report eval-report.html
                 --allow-tools Write Edit Bash)
