@@ -4,6 +4,15 @@ All notable changes to devpipe. Format: [Keep a Changelog](https://keepachangelo
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-10-06
+### Changed
+- **Architect writes much less**: hard size budgets per tier (small ≤ 4k, medium ≤ 12k, large ≤ 20k characters), sections that depend on the tier, terse tables over prose, and cheap choices recorded as one-line table entries instead of ADRs (0-2 ADRs on medium). The first eval run found 38-46k-character documents, which every later agent then has to read.
+- Agent evals default to 1 run per case (manual and PR-label runs). Use 2-3 when tuning rubrics.
+- README explains subscription usage vs API billing.
+
+### Added
+- Deterministic size-budget graders on both architect eval cases
+
 ## [0.3.0] - 2026-10-06
 Self-maintenance: the repo now tests the agents and keeps the stack packs current.
 

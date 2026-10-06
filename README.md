@@ -139,4 +139,7 @@ The eval setup scripts are Bash (Git Bash on Windows), and the reviewer fixtures
 
 ## Notes
 - Roblox: agents can't drive Studio. Engine-dependent tests are flagged `manual-verification-needed` and collected for you at the final gate. Keep game logic in pure modules so most of it can be tested headlessly with Lune.
-- Cost: multi-agent runs use many more tokens than a single chat, roughly one agent call per stage plus three or four per task, mostly on Opus. Triage exists to keep that proportional; pick a lower tier when you know the change is small. For a one-line fix, asking Claude directly is cheaper still.
+- **Cost.** On a Pro/Max subscription (including the `CLAUDE_CODE_OAUTH_TOKEN` the workflows use), nothing is billed per token: usage counts against your plan's limits. The dollar figures Claude Code and the eval reports show are API-price *estimates*. Real money is spent only with an `ANTHROPIC_API_KEY`, or if you've enabled paid extra usage on claude.ai. Either way, multi-agent runs use several times the tokens of a single chat (roughly one agent call per stage plus three per task), so the practical limit is your usage allowance:
+  - Most daily work should be the **trivial / small** tiers: a few agent calls, close to a normal session. For a one-line fix, asking Claude directly is cheaper still.
+  - Save **medium / large** (the full pipeline) for new projects and risky features.
+  - The **evals** are for testing the agents, not for building software. Run them only after editing an agent, and only that agent's cases (`case: architect-*`). A full suite at 1 run per case is about 7 agent sessions.

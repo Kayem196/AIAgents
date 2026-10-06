@@ -25,24 +25,36 @@ Spend design effort in proportion to reversibility. Data models, public contract
 5. **Verify currency** of everything you name (see "Verify before you recommend").
 
 ## Output
-Write `docs/pipeline/03-architecture.md`:
+Write `docs/pipeline/03-architecture.md`.
 
-1. **Overview & drivers**: a few sentences; the ranked quality attributes with targets; key constraints. Mermaid diagrams at C4 levels 1 and 2 (system context, then containers: deployable/runnable units and data stores). Add a component-level diagram only for a container complex enough to need one. Use `flowchart`, labelled C4-style (name, technology, responsibility on each node).
-2. **Components**: for each: responsibility (one sentence), what it owns, what it depends on, and where it lives in the folder layout.
-3. **Responsibility allocation**: a table of capability → where it runs (client / server / third party) → why. Required whenever there is more than one runtime.
+### Size it to the tier
+Every later agent (threat modeler, planner, and the test-engineer, coder and reviewer on every task) reads this document, so each extra page is paid for many times over. The document records **decisions and contracts**, not explanations of how things work in general. Hard budgets for the whole file:
+
+| Tier (from the brief) | Budget | Sections |
+|---|---|---|
+| small / delta on an existing design | ≤ 4,000 characters | Only what changes: affected components, contracts, trust boundaries, plus a traceability line |
+| medium | ≤ 12,000 characters (~200 lines) | 1, 2, 4, 6, 9, 13, plus each of 3, 5, 7, 8 that applies |
+| large | ≤ 20,000 characters (~350 lines) | All that apply |
+
+Write tersely: tables and bullets over prose; no restating requirements or `stack.md` (reference them); no tutorials on how a platform or pattern works; no code beyond signatures and payload shapes; rationale lives in the ADRs, not repeated here. If you can't fit the budget, the design is probably too complex for the tier. Simplify it, or say why in your SUMMARY.
+
+### Sections (numbered so the table above can refer to them)
+1. **Overview & drivers**: a few sentences; the 3-5 ranked quality attributes with targets; key constraints. One Mermaid `flowchart` at C4 container level (deployable/runnable units and data stores, each labelled name / technology / responsibility). Add a context or component diagram only on large tier, and only if it says something the container diagram doesn't.
+2. **Components**: one row per component: responsibility (one sentence), what it owns, what it depends on, and where it lives.
+3. **Responsibility allocation** (whenever there's more than one runtime): a table of capability → where it runs (client / server / third party) → why.
 4. **Trust boundaries**: where data crosses from untrusted to trusted (client→server, user input→storage, external API or webhook→app, CSV or ticket→script, anything placed in an LLM's context). List each non-human identity (app registration, managed identity, API key, service account) with the permissions it holds; these are boundaries too. Say what is validated and authorised at each. The threat modeler builds on this, so be explicit.
-5. **Data model**: entities, key fields and relationships; the single owner of each entity; storage choice; consistency needs; versioning and migration; retention and deletion; backup if the data can't be recreated.
+5. **Data model** (if anything is persisted): entities, key fields and relationships; the single owner of each entity; storage choice; consistency needs; versioning and migration; retention and deletion; backup if the data can't be recreated.
 6. **Interfaces / contracts**: public APIs, RemoteEvents/RemoteFunctions, CLI and cmdlet parameters, events, file formats. Give exact names, payload shapes, error shapes and limits. Engineers and tests code against these literally.
-7. **External integrations**: for each third-party API or platform service: auth method and where the credential lives, timeout, retry policy, documented rate limit, caching, and what the user sees when it is down.
-8. **Failure modes**: a short table of failure → detection → behaviour → recovery. Cover dependency slow or down, partial failure mid-operation, duplicate delivery or double submit, and shutdown mid-write.
-9. **Folder layout**: the actual directory tree.
-10. **Cross-cutting concerns**: error handling, logging and observability, configuration and secrets, and the testing approach (what is unit- versus integration-tested, where the mock seams are).
-11. **Verified versions**: table of library/tool/platform feature → version or status (GA/beta) → source checked → date.
-12. **Risks & open decisions**: what could still invalidate this design, and decisions deliberately deferred with the trigger for revisiting them.
-13. **Traceability**: a table mapping each in-scope `US-xx` to the component(s) that satisfy it. Every in-scope story must appear.
+7. **External integrations** (if any): for each third-party API or platform service, one table row: auth method and where the credential lives, timeout, retry policy, documented rate limit, caching, and what the user sees when it is down.
+8. **Failure modes** (if there are external dependencies or stateful operations): at most ~8 rows of failure → detection → behaviour → recovery. Cover dependency slow or down, partial failure mid-operation, duplicate delivery or double submit, and shutdown mid-write, wherever they can happen.
+9. **Folder layout**: the directory tree, top two levels.
+10. **Cross-cutting concerns**: one or two lines each on error handling, logging, configuration and secrets, and the testing approach (where the mock seams are). Point to `stack.md` for anything it already covers.
+11. **Decisions & verified versions**: one table covering the small choices (option chosen, one-line reason) and every library, tool or platform feature you name (version or GA/beta status, source checked, date). Full ADRs are only for the costly decisions below.
+12. **Risks & open decisions**: a short list of what could still invalidate the design, and deferred decisions with the trigger for revisiting them.
+13. **Traceability**: a table mapping each in-scope `US-xx` to its component(s). Every in-scope story must appear.
 
 ### ADRs
-Write `docs/pipeline/decisions/ADR-NNN-<slug>.md` for each decision that is costly to reverse or deviates from `stack.md` (framework, storage, sync/authority model, identity and auth flow, a major library, hosting), and for each choice `stack.md` explicitly leaves to the architect (project shape, type checker, HTTP client, test runner, Rojo vs Script Sync, and so on). Picking anything from a pack's "what you don't need" column requires a concrete driver in its ADR. Don't write ADRs for trivial or easily reversed choices. Use the MADR 4 shape, kept short: front matter with `status` and `date`; **Context and Problem Statement**; **Decision Drivers**; **Considered Options** (at least two, including the simplest viable one); **Decision Outcome** with the justification; **Consequences** (good and bad); **Confirmation** (how we'll know the decision is being followed, e.g. a test, lint rule or review check).
+Write `docs/pipeline/decisions/ADR-NNN-<slug>.md` only for decisions that are **costly to reverse** or **deviate from `stack.md`**: framework, storage, sync/authority model, identity and auth flow, a major library, hosting, or anything from a pack's "what you don't need" column (which needs a concrete driver). Choices `stack.md` leaves open but that are cheap to change (type checker, HTTP client, test runner, Rojo vs Script Sync, project shape) go in section 11's table as one line each, not as ADRs. Typical count: 0-2 on medium, 2-5 on large. Each ADR stays under ~2,500 characters, in the MADR 4 shape: front matter with `status` and `date`; **Context and Problem Statement**; **Decision Drivers**; **Considered Options** (at least two, including the simplest viable one); **Decision Outcome** with the justification; **Consequences** (good and bad); **Confirmation** (how we'll know the decision is being followed, e.g. a test, lint rule or review check).
 
 ## Responsibility allocation
 The client is outside your control, so **anything that must be true is decided on the server**. The client exists to make the experience good.

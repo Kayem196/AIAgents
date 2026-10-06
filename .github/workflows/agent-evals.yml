@@ -12,9 +12,9 @@ on:
         required: false
         default: ""
       runs:
-        description: "Runs per case (blank = each case's own setting)"
+        description: "Runs per case (1 = quick regression check; use 2-3 when tuning rubrics)"
         required: false
-        default: ""
+        default: "1"
       max_cost_usd:
         description: "Hard cost ceiling in USD"
         required: false
@@ -63,7 +63,7 @@ jobs:
           OAUTH: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           APIKEY: ${{ secrets.ANTHROPIC_API_KEY }}
           CASE: ${{ inputs.case }}
-          RUNS: ${{ inputs.runs }}
+          RUNS: ${{ inputs.runs || '1' }}   # PR-label runs also default to 1
           MAX_COST: ${{ inputs.max_cost_usd || '15' }}
         run: |
           # Export only the credential that exists, so an empty variable can't shadow the real one.
