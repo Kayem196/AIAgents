@@ -1,0 +1,34 @@
+# devpipe: working on this repo
+
+This repo is **devpipe**, a Claude Code plugin (plus its own marketplace) that gives the owner a structured, multi-agent way to build apps, software and games in Roblox/Luau, TypeScript, Python and PowerShell (+ Microsoft Graph), instead of one model session doing everything. **Read `docs/CONTEXT.md` before any non-trivial change**: it holds the goals, the design rationale, the decision log and the open roadmap.
+
+## Layout
+- `plugins/devpipe/agents/*.md`: 12 specialist subagents (frontmatter: name, description, tools, model, color)
+- `plugins/devpipe/skills/ship/SKILL.md`: the orchestrator (`/devpipe:ship`). Sizes work into tiers, briefs agents, verifies evidence, runs the gates.
+- `plugins/devpipe/skills/new-agent/SKILL.md`: agent factory, using `agents/agent-smith.md`
+- `plugins/devpipe/stacks/*.md`: stack packs (luau, typescript, python, powershell, microsoft-graph). Copied into each project as `docs/pipeline/stack.md`.
+- `plugins/devpipe/evals/`: behavioural eval cases (`claude plugin eval`)
+- `maintenance/`: version/EOL checker + `versions.json`, the quarterly-review prompt (`REVIEW.md`), Pester tests
+- `docs/audits/`: dated audit and fact-check reports (sources behind the pack claims)
+- `.github/workflows/`: CI, monthly version check, agent evals, quarterly review
+
+## Contracts: don't break these without updating every consumer
+- **Agent return blocks** (the fenced block at the end of each agent, first line `STATUS:` or `VERDICT:`): the orchestrator routes on these exact fields. The coder's `BLOCKER:` prefixes are `test-wrong:`, `contract:` and `stuck:`.
+- **Artifact paths** under a project's `docs/pipeline/` (00-brief … 07-release-checklist, `reviews/`, `decisions/`) and the **ID schemes** `US-`, `AC-`, `TH-`, `SR-`, `T-`, `SEC-`, `ADR-`.
+- Stack packs keep their `##` headings (Detect, Project layout, Tooling, Conventions, Testing, Security…, Release, Common pitfalls, References) and a `Last verified YYYY-MM-DD` line.
+- The orchestrator lists every pack on its `Packs:` line, and every `devpipe:<agent>` it names must exist (CI checks both).
+
+## Constraints
+- **Size budgets.** `ship/SKILL.md` < ~19k characters (only ~5k tokens of a skill survive context compaction). Stack packs ≤ 230 lines (CI fails at 260), because every agent reads them in full. Agent files ≈ ≤ 170 lines. The architect's own output is budgeted per tier.
+- **Proportionality is the design principle.** Guidance is "default + when to deviate", sized for a solo developer. Don't add checklists, ceremony or enterprise patterns without a concrete trigger. Over-engineering counts as a failure.
+- **Least privilege.** The reviewer and auditor never get `Edit`. Plugin agents can't use the `hooks`, `mcpServers` or `permissionMode` frontmatter (ignored for plugins; CI rejects them).
+- **Models.** Opus where a mistake cascades (product-analyst, scope-guardian, architect, threat-modeler, planner, code-reviewer, debugger, security-auditor, agent-smith). Sonnet for specified execution that a reviewer checks (test-engineer, coder, docs-writer).
+- **Facts must be current and sourced.** Verify versions, deprecations and vendor guidance against primary sources (vendor docs, release notes, standards bodies) before writing them into a pack; never from memory. Update the pack's References and "Last verified" date.
+- **Prompt style.** Explain *why* behind rules instead of shouting; keep prompts focused; rewrite rather than append.
+
+## Test and release
+- Free checks: `claude plugin validate . --strict && claude plugin validate plugins/devpipe --strict`, plus `pwsh -c "Invoke-Pester maintenance/tests"` (needs Pester 5+). Run them before every commit.
+- Versions: `pwsh ./maintenance/Check-StackVersions.ps1`. After updating a pack, re-baseline with `-UpdateBaseline`.
+- Behaviour: after changing an agent, run only that agent's eval cases. Locally: `claude plugin eval plugins/devpipe --scaffold --ablation none --runs 1 --allow-tools Write Edit Bash --case "<agent>-*"`. Or use GitHub Actions → Agent evals with `case`. Evals use real model calls (subscription usage); don't run the full suite casually.
+- **Every release:** bump `version` in `plugins/devpipe/.claude-plugin/plugin.json` (otherwise installed copies never update), add a `CHANGELOG.md` entry, push. Then on each machine: `claude plugin marketplace update devpipe-marketplace`.
+- Commit as the owner's personal GitHub identity (Kayem196). End commit messages with the Co-Authored-By line when Claude authored the change.
