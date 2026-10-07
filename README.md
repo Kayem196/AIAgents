@@ -47,7 +47,7 @@ claude --plugin-dir "./plugins/devpipe"
 
 **Install permanently** from GitHub (private repo: git on that machine must be signed in to the owning account):
 ```bash
-claude plugin marketplace add Kayem196/AIAgents
+claude plugin marketplace add https://github.com/Kayem196/AIAgents.git
 claude plugin install devpipe@devpipe-marketplace
 ```
 Or from a local clone: `claude plugin marketplace add "C:/path/to/AIAgents"`.
@@ -55,7 +55,7 @@ Inside a session the equivalents are `/plugin marketplace add <path>` and `/plug
 
 **Updating:**
 - *Marketplace added from a local path:* the plugin loads in place from your clone, so edits take effect at the next session or after `/reload-plugins`.
-- *Marketplace added from a git host* (`claude plugin marketplace add <git-url-or-owner/repo>`): bump `version` in `plugins/devpipe/.claude-plugin/plugin.json` and push. A pinned version keeps every machine on the old copy until it changes. Then run `claude plugin marketplace update devpipe-marketplace` and `claude plugin update devpipe@devpipe-marketplace`, and `/reload-plugins` or restart.
+- *Marketplace added from a git host* (`claude plugin marketplace add <https-url>`; use the HTTPS URL, because the `owner/repo` shorthand clones over SSH and fails on machines without GitHub SSH set up): bump `version` in `plugins/devpipe/.claude-plugin/plugin.json` and push. A pinned version keeps every machine on the old copy until it changes. Then run `claude plugin marketplace update devpipe-marketplace` and `claude plugin update devpipe@devpipe-marketplace`, and `/reload-plugins` or restart.
 
 ## Use
 
