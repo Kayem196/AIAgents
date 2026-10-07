@@ -45,7 +45,7 @@ Tiers decide which stages run: **trivial** = coder plus verification; **small** 
 ## 3. Decision log
 | Date | Decision | Why |
 |---|---|---|
-| 2026-10-06 | Portable plugin + own marketplace in a git repo | Install on any machine with `claude plugin marketplace add https://github.com/Kayem196/AIAgents.git` |
+| 2026-10-06 | Portable plugin + own marketplace in a git repo | Install on any machine with `claude plugin marketplace add https://Kayem196@github.com/Kayem196/AIAgents.git` (after one manual `git clone` so git has cached the sign-in; Claude Code clones non-interactively) |
 | 2026-10-06 | Approval gates at scope, design and release | Human control where mistakes are expensive; the build loop runs alone |
 | 2026-10-06 | Mixed models: Opus where mistakes cascade, Sonnet for specified execution | Quality where it matters, cost and speed elsewhere (owner's choice) |
 | 2026-10-06 | Stack packs: Luau, TypeScript, Python, PowerShell (+ Microsoft Graph added in the audit) | The owner's actual stacks |

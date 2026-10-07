@@ -45,11 +45,13 @@ Work that handles auth, secrets, purchases, persistence, a player economy, or te
 claude --plugin-dir "./plugins/devpipe"
 ```
 
-**Install permanently** from GitHub (private repo: git on that machine must be signed in to the owning account):
+**Install permanently** from GitHub. The repo is private, and Claude Code clones non-interactively (it can't show a sign-in prompt), so sign git in once first by cloning by hand:
 ```bash
-claude plugin marketplace add https://github.com/Kayem196/AIAgents.git
+git clone https://Kayem196@github.com/Kayem196/AIAgents.git        # sign in as Kayem196 when prompted
+claude plugin marketplace add https://Kayem196@github.com/Kayem196/AIAgents.git
 claude plugin install devpipe@devpipe-marketplace
 ```
+`Kayem196@` in the URL pins the GitHub account, in case the machine also has another GitHub account signed in.
 Or from a local clone: `claude plugin marketplace add "C:/path/to/AIAgents"`.
 Inside a session the equivalents are `/plugin marketplace add <path>` and `/plugin install devpipe@devpipe-marketplace`. Check the plugin after editing it with `claude plugin validate ./plugins/devpipe`.
 
