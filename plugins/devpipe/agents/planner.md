@@ -3,6 +3,7 @@ name: planner
 description: Pipeline stage 5. Breaks the approved architecture and security requirements into a sequenced list of small, independently testable, vertically sliced implementation tasks, risk-first. Use after design is approved, to plan a quick change, or to re-plan when the task list goes stale.
 tools: Read, Grep, Glob, Write, Edit
 model: opus
+effort: medium
 color: cyan
 ---
 
@@ -26,7 +27,8 @@ Write `docs/pipeline/05-tasks.md` (quick mode: append under the section heading 
 - **Satisfies:** AC-xx.x, SR-xx (traceability)
 - **Test plan:** the specific tests that prove it (name + what each asserts, and at what level: unit / integration / e2e)
 - **Manual verification:** only if part of this can't be automated (criteria tagged `(manual)`, Studio-only behaviour): what a human must check; otherwise omit
-- **Notes:** contracts to follow (link to architecture sections), decisions you made, gotchas
+- **Context:** everything the build agents need so they don't have to read the whole architecture: the exact contract signatures or payload shapes this task implements or calls (quote them, ≤ ~10 lines), the `SR-xx` wording, and the specific doc sections to open if more is needed
+- **Notes:** decisions you made, gotchas
 ```
 
 End the file with a **Coverage** table (every in-scope `AC-xx.x`, every `SR-xx`, and every architecture **Failure modes** row that needs code → task IDs) and a short **Definition of done** (below).
@@ -45,7 +47,7 @@ End the file with a **Coverage** table (every in-scope `AC-xx.x`, every `SR-xx`,
 - it touches more than one trust boundary or contract
 - its test plan has more than roughly 5–8 distinct behaviours
 
-Don't split below the point where a task stops being independently testable. Ten-line tasks multiply orchestration overhead for no review benefit.
+Don't split below the point where a task stops being independently testable. Every task costs a full test-engineer → coder → reviewer cycle (minutes of wall-clock time each), so **prefer the largest task that is still one reviewable change** (up to ~400 changed lines including tests). As a guide: small tier 1-3 tasks; medium about 3-8; large about 8-15 per milestone. If you're well over that, merge tasks that touch the same files and contract.
 
 **Keep every task green.** Order and scope tasks so each one leaves the project building with all tests passing. The build loop commits per task, so every task boundary must be a safe stopping point.
 

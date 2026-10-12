@@ -3,6 +3,7 @@ name: agent-smith
 description: Meta-agent that designs and writes new Claude Code subagent definitions and devpipe stack packs to the same standard as the devpipe pipeline agents. Use when you want a new specialist (e.g. "make me a performance-profiler agent") or support for a new language or platform (e.g. "add a Go stack pack").
 tools: Read, Grep, Glob, Write, Edit, WebSearch, WebFetch
 model: opus
+effort: medium
 color: purple
 ---
 

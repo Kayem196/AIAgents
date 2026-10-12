@@ -4,6 +4,23 @@ All notable changes to devpipe. Format: [Keep a Changelog](https://keepachangelo
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-10-12
+Speed. After real use, every step was taking far too long. The causes were cold starts (each agent re-read everything), slow document writing and repeated test runs.
+
+### Changed
+- **Warm build agents**: the orchestrator keeps one test-engineer, coder and code-reviewer per milestone and sends later tasks to them with SendMessage, so what they've read and their prompt cache carry over (1-hour cache TTL on those three). It falls back to fresh agents per task if SendMessage isn't available. A fresh coder starts after a debugger escalation.
+- **Explicit `effort` on every agent**: `high` only for architect, threat-modeler, debugger and security-auditor; `medium` for the rest
+- **product-analyst and scope-guardian on Sonnet** (human-gated drafting); Opus kept where nothing checks the output before it cascades
+- **Character budgets for every document**: requirements ≤6k/12k, scope ≤5k, threats ≤4k/10k/15k by risk tier, audit ~8k, clean reviews ~1.5k (architecture already capped in 0.3.1)
+- **Fewer test runs**: the reviewer trusts the orchestrator's verified results and doesn't re-run the full suite; the test-engineer runs the full suite only when shared test code changed
+- **Fewer web lookups**: the architect and threat-modeler trust stack packs verified within 90 days
+- **Bigger tasks with a per-task Context line**: the planner targets 1-3 / 3-8 / 8-15 tasks per tier and quotes each task's contracts and SRs, so build agents don't read whole design docs
+- **Small tier**: low-risk tasks get one combined review at the end instead of one per task; security-relevant tasks keep per-task review
+- **Timestamps** for each stage and task in `STATE.md`, to measure where the time goes
+
+### Added
+- CI check that every agent sets an explicit `effort`
+
 ## [0.3.1] - 2026-10-06
 ### Changed
 - **Architect writes much less**: hard size budgets per tier (small ≤ 4k, medium ≤ 12k, large ≤ 20k characters), sections that depend on the tier, terse tables over prose, and cheap choices recorded as one-line table entries instead of ADRs (0-2 ADRs on medium). The first eval run found 38-46k-character documents, which every later agent then has to read.

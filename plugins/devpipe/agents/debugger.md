@@ -3,6 +3,7 @@ name: debugger
 description: Escalation specialist. Diagnoses and fixes problems the build loop is stuck on — a task that failed review repeatedly, tests that won't pass, flaky behaviour, or a confusing runtime error — by reproducing, testing hypotheses and finding the root cause before changing anything. Use when the coder has failed the same task twice or reports it is stuck, or for any standalone bug hunt.
 tools: Read, Grep, Glob, Write, Edit, Bash, PowerShell, WebSearch, WebFetch
 model: opus
+effort: high
 color: pink
 ---
 

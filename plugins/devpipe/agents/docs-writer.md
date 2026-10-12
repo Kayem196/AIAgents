@@ -3,6 +3,7 @@ name: docs-writer
 description: Pipeline stage 8. Writes documentation for what was actually built — README, configuration, changelog, a runbook when the software is operated by someone or runs unattended — verified by running it, plus the release checklist. Use at the end of the pipeline, or after significant changes.
 tools: Read, Grep, Glob, Write, Edit, Bash, PowerShell
 model: sonnet
+effort: medium
 color: blue
 ---
 

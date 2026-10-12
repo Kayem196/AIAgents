@@ -15,14 +15,15 @@ Stacks in use: **Roblox/Luau, TypeScript/web, Python, PowerShell**, plus **Micro
 ```
 /devpipe:ship "<idea or change>"      orchestrator skill, runs in the MAIN session
   0. Intake + triage → tier: trivial | small | medium | large (+ stack packs, git prefs)
-  1. product-analyst  (opus)   → 01-requirements.md   stories, testable AC, NFRs, game loop / ops needs
-  2. scope-guardian   (opus)   → 02-scope.md          MVP to a time budget, Must/Should, walking skeleton
+  1. product-analyst  (sonnet) → 01-requirements.md   stories, testable AC, NFRs, game loop / ops needs
+  2. scope-guardian   (sonnet) → 02-scope.md          MVP to a time budget, Must/Should, walking skeleton
      GATE A (large only)
   3. architect        (opus)   → 03-architecture.md   responsibility allocation, contracts, failure modes, ADRs
   4. threat-modeler   (opus)   → 04-threats.md        risk tier, STRIDE per interaction, SR-xx, ASVS level
      GATE B
   5. planner          (opus)   → 05-tasks.md          vertical slices, risk-first, coverage table
-  6. build loop per task: test-engineer (sonnet) → [orchestrator verifies RED] → coder (sonnet)
+  6. build loop per task (agents kept WARM across tasks via SendMessage):
+     test-engineer (sonnet) → [orchestrator verifies RED] → coder (sonnet)
      → [orchestrator verifies GREEN + scope] → code-reviewer (opus, read-only)
      → 2 rework rounds max → debugger (opus) → human
   7. security-auditor (opus, read-only) → 06-security-audit.md
@@ -57,6 +58,8 @@ Tiers decide which stages run: **trivial** = coder plus verification; **small** 
 | 2026-10-06 | GitHub Actions pinned to commit SHAs + Dependabot with a 7-day cooldown | Supply-chain hygiene, matching what the agents enforce |
 | 2026-10-06 | **v0.3.1**: architect size budgets per tier (≤4k / 12k / 20k chars); cheap choices go in a one-line decisions table instead of ADRs | The first eval showed 38-46k-character docs, re-read by every later agent on every task |
 | 2026-10-06 | Evals default to 1 run per case, 4 concurrent | The first full run took 43 min sequentially; evals are QA for agents, not part of development |
+| 2026-10-12 | **v0.4.0 speed**: warm build agents (SendMessage per milestone, 1h cache TTL), explicit `effort` per agent, character budgets on every doc, no duplicate full-suite runs, web verification only when a pack is >90 days old, bigger tasks with a per-task Context line, one combined review for low-risk small-tier work, timestamps in STATE.md | After real use the owner found every step "stupidly long" next to the Roblox Studio MCP. The cause was cold starts (each agent re-reading everything), slow document writing and repeated test runs. |
+| 2026-10-12 | product-analyst and scope-guardian moved to Sonnet | They're drafting work that a human gate checks; Sonnet is faster. Opus is kept where no human checks the output before it cascades. |
 
 ## 4. Maintenance system
 - **CI** (every push, free): strict plugin validation; Pester for version-check logic, structural contracts (frontmatter, return blocks, orchestrator references, pack sections and freshness, eval-case format), and release hygiene.
@@ -80,9 +83,11 @@ Tiers decide which stages run: **trivial** = coder plus verification; **small** 
 - If the pipeline feels slow in real use, the next lever is moving the planner and code-reviewer to Sonnet (faster). Decide after a real project.
 
 ## 7. Status and roadmap
-- **Status (v0.3.1):** all 7 evals passed at v0.3.0 (unanimous judge votes). The v0.3.1 architect size-budget change has an architect-only eval run in flight; if it's green, the budgets held without losing design quality.
+- **Status (v0.4.0):** all 7 evals passed at v0.3.0. The owner used devpipe on a real Roblox project and found it thorough but far too slow (the Roblox Studio MCP alone was much faster). v0.4.0 is the speed release. Not yet measured: compare `STATE.md` timestamps on the next real run, and re-run the scope-guardian eval (it moved to Sonnet).
 - **Next, in priority order:**
-  1. **Use it for a real project** (a small Roblox game or tool) and note friction: unnecessary gates, misread briefs, slow stages. Real runs beat more infrastructure.
+  1. **Measure v0.4.0 on a real run** using the `STATE.md` timestamps, and confirm SendMessage warm agents work in the VS Code extension (the docs don't confirm it; there's a fallback to fresh agents).
+  2. **Connect the Roblox Studio MCP** to the coder, test-engineer and debugger, so they can inspect and run code in the live place instead of relying on manual verification. Agents have explicit `tools:` lists, so the MCP's tool names must be added.
+  3. Keep using it for real projects and note friction.
   2. Evals for the untested agents: the `/devpipe:ship` triage step, planner, test-engineer, coder, debugger, product-analyst, docs-writer. Add cases from real failures.
   3. An **AI-agent stack pack** (the owner builds agents): prompt-injection-aware design, least-agency tools, eval practice.
   4. Consider Sonnet for planner/code-reviewer if speed or usage bites.

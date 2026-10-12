@@ -6,8 +6,8 @@ A Claude Code plugin with a specialist agent for each stage of building software
 /devpipe:ship "a Roblox tycoon where players build and defend a base"
 
  0. Intake + triage  (orchestrator) stack, size tier, git prefs
- 1. product-analyst  opus    → 01-requirements.md   stories + testable acceptance criteria
- 2. scope-guardian   opus    → 02-scope.md          MVP cut, deferred, scope traps
+ 1. product-analyst  sonnet  → 01-requirements.md   stories + testable acceptance criteria
+ 2. scope-guardian   sonnet  → 02-scope.md          MVP cut, deferred, scope traps
     ⛔ GATE A: you approve the scope
  3. architect        opus    → 03-architecture.md   components, contracts, ADRs
  4. threat-modeler   opus    → 04-threats.md        STRIDE, security requirements (SR-xx)
@@ -23,7 +23,9 @@ A Claude Code plugin with a specialist agent for each stage of building software
  8. docs-writer      sonnet  → README, CHANGELOG, release checklist
 ```
 
-Opus does the work where a mistake carries through every later stage (requirements, scope, design, security, planning, review, debugging). Sonnet does well-specified execution, where the reviewer catches mistakes.
+Opus does the work where a mistake would carry through later stages with no human check (design, security, planning, review, debugging). Sonnet drafts what you approve at a gate (requirements, scope) and does well-specified execution, where the reviewer catches mistakes.
+
+**Built for speed (v0.4):** the test-engineer, coder and reviewer stay warm across tasks instead of re-reading everything for each one; every document has a size budget; each task carries its own context so agents don't read whole design docs; the tests run once per checkpoint, not repeatedly; and `STATE.md` logs timestamps for each stage and task, so you can see where the time goes.
 
 ## Sizing: which stages run
 

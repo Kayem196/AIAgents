@@ -45,6 +45,9 @@ Describe 'Agent <Name>' -ForEach $agentCases {
     It 'uses an allowed model' {
         $fm.model | Should -BeIn @('opus', 'sonnet', 'haiku', 'fable', 'inherit')
     }
+    It 'sets an explicit effort level (unset effort may inherit a slow session default)' {
+        $fm.effort | Should -BeIn @('low', 'medium', 'high', 'xhigh', 'max')
+    }
     It 'uses an allowed color' {
         if ($fm.color) { $fm.color | Should -BeIn @('red', 'blue', 'green', 'yellow', 'purple', 'orange', 'pink', 'cyan') }
     }

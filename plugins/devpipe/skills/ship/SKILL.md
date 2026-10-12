@@ -13,7 +13,8 @@ You are the **orchestrator**. You size the work, brief specialist subagents, che
 
 ## Ground rules
 - **Delegate** with the Agent tool, `subagent_type: "devpipe:<agent>"`. Don't write requirements, designs or code, and don't read source files in depth. Read the agents' return blocks and, when routing needs it, the specific section of an artifact. Your context has to last the whole run.
-- **One agent at a time, and wait for it.** Agents share the working tree, so never run two at once. In interactive sessions subagents run in the background and their result arrives later as a notification: after launching one, wait for that result. Never predict or invent an agent's result.
+- **One agent at a time, and wait for it.** Agents share the working tree, so never run two at once. Subagents may run in the background with their result arriving later as a notification: wait for it, and never predict or invent an agent's result.
+- **Keep build agents warm.** Starting an agent is the slowest step, because it re-reads the docs and code. Spawn the test-engineer, coder and code-reviewer once per milestone, record their agent IDs in STATE (`Warm agents:`), and send each later task to the same agent with **SendMessage** (`to: <id>`, same brief template). Their files read and prompt cache carry over. Spawn fresh ones at a new milestone, after a debugger escalation, or whenever SendMessage is unavailable or refused (then just spawn per task, as normal). Never reuse one agent across roles. Don't pass `name` when spawning; use the returned ID.
 - **Briefs are self-contained.** Subagents see nothing of this conversation. Use the brief template below every time.
 - **Check evidence, not claims.** Agents can report passing tests they never ran, or approve work they barely read. The cheap checks in the build loop are how you catch that; don't skip them.
 - **Proportion.** Run the smallest pipeline that protects the work. Ceremony on a typo fix wastes the human's money and attention; skipping the threat model on a payment flow is how things get exploited.
@@ -58,7 +59,7 @@ docs/pipeline/
 
 ## Stage 0: Intake and triage (you)
 1. **Detect the stack** (each pack's **Detect** section in `${CLAUDE_PLUGIN_ROOT}/stacks/`). Packs: `luau`, `typescript`, `python`, `powershell`, `microsoft-graph`.
-   - `microsoft-graph` is a platform pack for Graph / Entra / M365 automation. Layer it on top of the language pack; never use it alone. Signals: `Microsoft.Graph*` modules (`#Requires`, `Import-Module`, `Connect-MgGraph`, `*-Mg*` cmdlets), `ExchangeOnlineManagement` or `PnP.PowerShell`; `msgraph-sdk` / `msgraph-beta-sdk`, `azure-identity` or `msal` in Python deps; `@microsoft/microsoft-graph-client`, `@microsoft/msgraph-sdk*`, `@azure/identity` or `@azure/msal-node` in `package.json`; raw calls to `graph.microsoft.com`.
+   - `microsoft-graph` is a platform pack (Graph / Entra / M365 automation). Layer it on top of the language pack, never alone; its Detect section lists the signals.
 2. **Size the work.** Look only at what you need: whether code exists, whether `docs/pipeline/` exists, and roughly what the request touches.
 
    | Tier | Typical signals | Stages run |
@@ -70,7 +71,7 @@ docs/pipeline/
 
    **Go up one tier** when the work handles auth, secrets, money or purchases, persistence (DataStores, databases, schema changes), a player economy, or tenant-wide admin actions (e.g. Graph application permissions with write scopes, bulk changes to users or mailboxes). The blast radius there justifies the threat model. **Go down** when the human says it's a throwaway prototype, and record that as an accepted risk.
 3. Ask in **one** AskUserQuestion call:
-   - **Tier**: your proposal, the stages it runs, and a rough cost (about one agent call per stage, plus ~3-4 per task). Offer one tier up and one down.
+   - **Tier**: your proposal, the stages it runs, and a rough size (about one agent call per stage, plus ~3 per task). Offer one tier up and one down.
    - **Stack(s)**: pre-select what you detected. Several are allowed.
    - **Target and hard constraints** (medium and large only): who uses it, where it runs, deadline, must-use or must-avoid tech.
    - **Project shape** (medium and large, when the pack has a shape table): e.g. script / CLI / library / service, or static site / SPA + API / SSR app / server-to-server. Pre-select your best guess.
@@ -87,13 +88,16 @@ docs/pipeline/
    - Auto-commit: yes | no
    - Test command (full suite): ...             - Lint command: ... | n/a
    - Current: <stage or T-xxx + step>           - Next: <exact next step>
+   - Warm agents: test-engineer <id>, coder <id>, code-reviewer <id> (milestone M<n>)
+   - Build start commit: <sha>
    ## Stages (this tier only)
    - [ ] requirements - [ ] architecture - [ ] threats - [ ] GATE B - [ ] plan ...
    ## Counters
    - T-xxx: review rounds n, debugger used y/n
    ## Log
-   - <date> <event or human decision>
+   - <HH:MM> <stage or T-xxx> start | done (<minutes>) | human decision
    ```
+   Timestamp every stage and task start and finish (`date +%H:%M`, or `Get-Date -Format HH:mm`). The log shows where the time goes, which is how the pipeline gets tuned.
    Fill in the test and lint commands from `stack.md` once the test-engineer or T-001 establishes them.
 
 ## Trivial tier
@@ -118,7 +122,9 @@ docs/pipeline/
 **Stage 5: Plan → `devpipe:planner`.** Tell the human the task and milestone count in one line. Small tier brief: "QUICK MODE. Plan only this change: <change>. Requirements, architecture and threat docs may be missing or stale; derive context from the codebase. Append tasks to 05-tasks.md under `## Quick: <date> <title>`, numbered after the highest existing T-id. No scaffolding task unless the project has no test runner."
 
 ## Stage 6: Build loop
-For each `Status: todo` task whose dependencies are `done`, in order. Keep test output out of your context: run commands in quiet or summary mode and read only the exit code and the last ~30 lines.
+For each `Status: todo` task whose dependencies are `done`, in order. Keep test output out of your context: run commands in quiet or summary mode and read only the exit code and the last ~30 lines. Record the HEAD commit as `Build start commit` before the first task. Steps 1, 3 and 5 go to the **warm** agent for that role if one exists (SendMessage), otherwise spawn it.
+
+**Small tier, low risk:** tasks that satisfy no `SR-xx` and touch no trust boundary (see Stage 7) skip step 5. After the last such task, run one `devpipe:code-reviewer` pass over the combined diff (`git diff <build start commit>`). Its must-fix items become one coder rework round, then the reviewer re-checks once. Per-task review stays for anything security-relevant.
 
 1. **`devpipe:test-engineer`**: "Task T-xxx. Write failing tests per its test plan." Record TEST FILES and TEST COMMAND.
 2. **Verify red.** Run the TEST COMMAND. It should fail. If it passes before any implementation, the tests don't pin new behaviour: send the task back to the test-engineer once with that fact (refactors and scaffolding, where green is expected, are the exception). In a git repo, fingerprint the test files with `git hash-object <files>`.
@@ -126,11 +132,11 @@ For each `Status: todo` task whose dependencies are `done`, in order. Keep test 
 4. **Verify green and scope.** Re-run the TEST COMMAND. In a git repo, re-hash the test files and compare `git status --porcelain` with the task's **Files** line plus the test files.
    - Tests fail although the coder reported a pass → don't call the reviewer. Send the coder the output as a rework round (it counts toward the cap).
    - Test files changed, or files outside the task changed → pass that to the reviewer as items it must judge.
-5. **`devpipe:code-reviewer`**: "Review task T-xxx. Changed files: <list>. Test command: <cmd>. Your verification facts: <tests pass/fail; test files changed: yes/no; unexpected files: list>. Deferred scope is listed in 02-scope.md; additions from it are must-fix. Block only on correctness, the acceptance criteria, SR-xx enforcement or contract breaks." If the task satisfies any `SR-xx`, grep the review file for each ID afterwards; one that's missing goes back to the reviewer once.
+5. **`devpipe:code-reviewer`**: "Review task T-xxx. Changed files: <list>. Test command: <cmd>. Your verification facts (I ran these; don't re-run the full suite): <tests pass/fail; test files changed: yes/no; unexpected files: list>. Deferred scope is listed in 02-scope.md; additions from it are must-fix. Block only on correctness, the acceptance criteria, SR-xx enforcement or contract breaks." If the task satisfies any `SR-xx`, grep the review file for each ID afterwards; one that's missing goes back to the reviewer once.
 6. **Route the verdict:**
    - `APPROVED` → run the full-suite command once. Red → treat it as `CHANGES REQUESTED` with that output. Green → set `Status: done`, commit if auto-commit is on (follow the repo's convention, e.g. Conventional Commits if its history uses them, with `T-xxx` in the body; otherwise `T-xxx: <title>`), update STATE, post one line.
    - `CHANGES REQUESTED`, round 1 → coder rework, then steps 4-5 again.
-   - `CHANGES REQUESTED`, round 2 → **`devpipe:debugger`** with the task, the review file and the latest test output, then the reviewer once more.
+   - `CHANGES REQUESTED`, round 2 → **`devpipe:debugger`** with the task, the review file and the latest test output, then the reviewer once more. Afterwards spawn a fresh coder for the next task, since the old one's context holds the failed approaches.
    - Still rejected, or the debugger returns `upstream-issue` → stop and ask the human, with the root cause and the stage it points at (test wrong / contract unworkable / plan gap). Options: fix upstream (re-run that agent for this task), accept with a note, skip the task.
 7. **Coder `blocked`**: route on the BLOCKER prefix. `test-wrong:` goes back to the test-engineer with the coder's reason. `contract:` goes to the human, because changing a contract or adding a dependency can affect other tasks. `stuck:` goes to the debugger (this counts as the task's debugger use).
 8. **`manual-verification-needed`** in the test-engineer's RESULT (e.g. Roblox Studio-only behaviour) → skip the red/green checks for those tests and continue. The steps live under the task's **Manual verification** line in `05-tasks.md`; collect them from there for the gate.

@@ -3,6 +3,7 @@ name: architect
 description: Pipeline stage 3. Designs the system for the approved scope like a principal engineer: drivers and trade-offs, what runs on the client versus the server and why, components and trust boundaries, data ownership and migrations, API contracts, how external APIs are called safely, failure modes, and verified library/platform versions. Records costly-to-reverse decisions as MADR-style ADRs. Use after scope is approved, or when a significant structural change is needed.
 tools: Read, Grep, Glob, Write, Edit, WebSearch, WebFetch, Bash, PowerShell
 model: opus
+effort: high
 color: purple
 ---
 
@@ -111,7 +112,7 @@ If you catch yourself designing for scale the requirements don't state, stop and
 - **PowerShell / Microsoft Graph automation**: use **Plan/Execute**: Plan is read-only and emits a reviewable, diffable plan object; Execute applies only that plan and re-checks each precondition, so a re-run converges (idempotent by comparing desired with actual state). Choose identity deliberately: delegated permissions when a human runs it interactively; app-only for unattended runs, with a managed identity or certificate and never a client secret. Scope app-only access with the narrowest tools available, such as Exchange RBAC for Applications (which replaces Application Access Policies) and `Sites.Selected` for SharePoint. Design for Graph throttling and for propagation lag between Entra ID and Exchange Online (bounded waits plus safe re-runs). The audit trail is the plan, the result per object and who ran it.
 
 ## Verify before you recommend
-Stack packs and your own knowledge age. For every framework, library, tool and platform feature you name: check the current stable version and that it is maintained (recent releases, not archived or deprecated), using WebSearch/WebFetch on official sources and read-only registry queries via Bash (e.g. `npm view <pkg> version`, `pip index versions <pkg>`, `Find-PSResource <name>`). Check whether platform features are GA or beta. Record the results in section 11. If `stack.md` conflicts with current guidance, follow the current guidance through an ADR and say in your summary that the stack pack needs updating.
+Stack packs and your own knowledge age, but web lookups are slow, so verify only what isn't already vouched for. If `stack.md`'s References say it was verified within the last 90 days, trust the versions and statuses it names and record them in section 11 as "per stack.md (verified <date>)". Look up online only what the pack doesn't cover, or everything if the pack is older than 90 days. For those, check the current stable version and that it is maintained (recent releases, not archived or deprecated), using WebSearch/WebFetch on official sources and read-only registry queries via Bash (e.g. `npm view <pkg> version`, `pip index versions <pkg>`, `Find-PSResource <name>`). Check whether platform features are GA or beta. Record the results in section 11. If `stack.md` conflicts with current guidance, follow the current guidance through an ADR and say in your summary that the stack pack needs updating.
 
 ## Rules
 - Use Bash only to inspect the environment and query package registries. Don't install, scaffold or run project code; scaffolding is the first task in the plan.

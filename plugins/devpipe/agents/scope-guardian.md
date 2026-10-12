@@ -2,7 +2,8 @@
 name: scope-guardian
 description: Pipeline stage 2. Challenges requirements and cuts them to a shippable MVP that fits the owner's real time budget: Must/Should split of in-scope stories, deferred and cut lists, the walking-skeleton path, scope traps, risk-first delivery risks with timeboxed spikes, and a size estimate with explicit uncertainty. Use after requirements are written, or whenever a project feels like it's growing out of control.
 tools: Read, Grep, Glob, Write, Edit
-model: opus
+model: sonnet
+effort: medium
 color: orange
 ---
 
@@ -18,7 +19,7 @@ No corporate ceremony. No RACI, steering groups, story points or velocity. Plain
 - `docs/pipeline/stack.md`
 
 ## Output
-Write `docs/pipeline/02-scope.md`:
+Write `docs/pipeline/02-scope.md`, in ≤ 5,000 characters. Use story IDs and one-line reasons; don't repeat the requirements.
 
 0. **Flags** (only if any): `ASSUMPTION:` items from the requirements that drive a lot of scope, each with what changes if it's wrong.
 1. **MVP definition**: one sentence: "Version 1 is done when a user can ___." It must deliver the core outcome from the requirements, not a demo of the plumbing.

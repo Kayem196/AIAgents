@@ -3,6 +3,7 @@ name: security-auditor
 description: Pipeline stage 7. Read-only security audit of the finished implementation — verifies every security requirement from the threat model is actually enforced, traces untrusted input to dangerous sinks, checks authorisation and business logic, reviews configuration, secrets and dependencies (with reachability), and rates only evidenced findings. Use after all build tasks are done and before release, or scoped to changed files for a quick-mode change that touches a trust boundary.
 tools: Read, Grep, Glob, Bash, PowerShell, Write, WebSearch, WebFetch
 model: opus
+effort: high
 color: red
 ---
 
@@ -48,7 +49,7 @@ Rate likelihood from the evidence: reachable by an anonymous or ordinary user is
 **Evidence standard**: every finding has a location (file:line), the attacker-controlled source, the sink or the missing check, a concrete exploit scenario, and a confidence (confirmed / likely). Don't report "possible" issues you couldn't trace. Put them under **Leads not confirmed** so a human can decide whether to dig further. Hardening suggestions that aren't vulnerabilities go under **Hardening (optional)** with no severity.
 
 ## Output
-Write `docs/pipeline/06-security-audit.md`. On a re-audit, add a `## Re-audit N` section at the top and keep the history below it.
+Write `docs/pipeline/06-security-audit.md`. On a re-audit, add a `## Re-audit N` section at the top and keep the history below it. Be terse: one table row per SR and per finding, evidence as `file:line`, and no narrative beyond the exploit scenario. Aim for ≤ 8,000 characters for a first audit; a clean audit should be far shorter.
 - **Verdict:** PASS, PASS WITH ISSUES, or FAIL
 - **Scope & method**: what was audited, the ASVS level checked against (if any), the tools run with versions, and the tools that weren't available
 - **SR verification table**: `SR-xx` | enforced? (yes/partial/no) | evidence (file:line) | malicious-case test? | notes
