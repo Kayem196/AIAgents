@@ -12,6 +12,12 @@ This repo is **devpipe**, a Claude Code plugin (plus its own marketplace) that g
 - `docs/audits/`: dated audit and fact-check reports (sources behind the pack claims)
 - `.github/workflows/`: CI, monthly version check, agent evals, quarterly review
 
+## Codex edition (generated, never hand-edit)
+- `plugins/devpipe/codex/` and `plugins/devpipe/.codex-plugin/plugin.json` are **generated** by `pwsh ./maintenance/Build-CodexPlugin.ps1` from the Claude sources (`agents/*.md`, `skills/*/SKILL.md`, `.claude-plugin/plugin.json`) and `maintenance/codex-map.json` (model, effort and sandbox mapping).
+- After changing any agent, skill or the version, **re-run the generator and commit its output**. CI runs it with `-Check` and fails if it's stale.
+- Codex can't load agents from plugins, so the `install-agents` skill copies them to `~/.codex/agents/devpipe/`. The Codex `ship` checks the installed `.version` against the plugin version and reinstalls them when they're out of date.
+- Codex specifics (tool names, sandbox modes, known bugs) are in `docs/audits/2026-10/codex-*.md`. Re-verify them when Codex changes, since its multi-agent features are young and moving fast.
+
 ## Contracts: don't break these without updating every consumer
 - **Agent return blocks** (the fenced block at the end of each agent, first line `STATUS:` or `VERDICT:`): the orchestrator routes on these exact fields. The coder's `BLOCKER:` prefixes are `test-wrong:`, `contract:` and `stuck:`.
 - **Artifact paths** under a project's `docs/pipeline/` (00-brief … 07-release-checklist, `reviews/`, `decisions/`) and the **ID schemes** `US-`, `AC-`, `TH-`, `SR-`, `T-`, `SEC-`, `ADR-`.
@@ -31,5 +37,5 @@ This repo is **devpipe**, a Claude Code plugin (plus its own marketplace) that g
 - Free checks: `claude plugin validate . --strict && claude plugin validate plugins/devpipe --strict`, plus `pwsh -c "Invoke-Pester maintenance/tests"` (needs Pester 5+). Run them before every commit.
 - Versions: `pwsh ./maintenance/Check-StackVersions.ps1`. After updating a pack, re-baseline with `-UpdateBaseline`.
 - Behaviour: after changing an agent, run only that agent's eval cases. Locally: `claude plugin eval plugins/devpipe --scaffold --ablation none --runs 1 --allow-tools Write Edit Bash --case "<agent>-*"`. Or use GitHub Actions → Agent evals with `case`. Evals use real model calls (subscription usage); don't run the full suite casually.
-- **Every release:** bump `version` in `plugins/devpipe/.claude-plugin/plugin.json` (otherwise installed copies never update), add a `CHANGELOG.md` entry, push. Then on each machine: `claude plugin marketplace update devpipe-marketplace`.
+- **Every release:** bump `version` in `plugins/devpipe/.claude-plugin/plugin.json` (otherwise installed copies never update), re-run `maintenance/Build-CodexPlugin.ps1` (it copies the version into the Codex edition), add a `CHANGELOG.md` entry, push. Codex users then run `codex plugin marketplace upgrade devpipe-marketplace`. Then on each machine: `claude plugin marketplace update devpipe-marketplace`.
 - Commit as the owner's personal GitHub identity (Kayem196). End commit messages with the Co-Authored-By line when Claude authored the change.

@@ -1,0 +1,12 @@
+{
+  "$comment": "How Build-CodexPlugin.ps1 translates the Claude agent files into Codex agents. Edit this file (not the generated plugins/devpipe/codex/ folder) when OpenAI renames models, then re-run the generator. effortShift moves the Claude effort level up or down Codex's scale (low, medium, high, xhigh, max), e.g. to give a faster model a little more reasoning. Sources and caveats: docs/audits/2026-10/codex-*.md.",
+  "models": {
+    "opus":   { "model": "gpt-6.1-sol", "effortShift": 0 },
+    "sonnet": { "model": "gpt-6-luna",  "effortShift": 1 },
+    "haiku":  { "model": "gpt-6-luna",  "effortShift": 0 }
+  },
+  "efforts": ["low", "medium", "high", "xhigh", "max"],
+  "readOnlyAgents": ["code-reviewer", "security-auditor"],
+  "agentNamePrefix": "devpipe_",
+  "agentsInstallDir": "~/.codex/agents/devpipe"
+}

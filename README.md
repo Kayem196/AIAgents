@@ -61,6 +61,24 @@ Inside a session the equivalents are `/plugin marketplace add <path>` and `/plug
 - *Marketplace added from a local path:* the plugin loads in place from your clone, so edits take effect at the next session or after `/reload-plugins`.
 - *Marketplace added from a git host* (`claude plugin marketplace add <https-url>`; use the HTTPS URL, because the `owner/repo` shorthand clones over SSH and fails on machines without GitHub SSH set up): bump `version` in `plugins/devpipe/.claude-plugin/plugin.json` and push. A pinned version keeps every machine on the old copy until it changes. Then run `claude plugin marketplace update devpipe-marketplace` and `claude plugin update devpipe@devpipe-marketplace`, and `/reload-plugins` or restart.
 
+## Install in Codex
+The same repo installs in OpenAI Codex. Codex gets a generated **Codex edition**: the 12 agents as Codex custom agents (`devpipe_architect` and so on), and the skills with Codex wording.
+```bash
+git clone https://Kayem196@github.com/Kayem196/AIAgents.git        # once, so git caches your sign-in (Codex clones non-interactively)
+codex plugin marketplace add https://Kayem196@github.com/Kayem196/AIAgents.git
+codex plugin add devpipe@devpipe-marketplace
+```
+Then start a new Codex session and run **`$devpipe:install-agents`**. Codex plugins can't ship agents directly, so this copies them into `~/.codex/agents/devpipe/`. Start another new session (agents load at session start), and use **`$devpipe:ship <idea or change>`**.
+
+**Updating in Codex:** `codex plugin marketplace upgrade devpipe-marketplace`, then start a new session. `$devpipe:ship` notices that the installed agents are older than the plugin and reinstalls them (then asks you to start a new session once more).
+
+**Codex differences and limits:**
+- Models come from `maintenance/codex-map.json`: Opus-role agents use `gpt-6.1-sol` and Sonnet-role agents use the faster `gpt-6-luna`, one effort level up.
+- Codex has no per-agent tool lists. The reviewer and auditor run in a **read-only sandbox** and return their reports for the orchestrator to save, and the orchestrator checks `git status` after them, because the read-only sandbox is reported ignored on Windows.
+- Approval gates use `request_user_input` in Plan mode, otherwise a numbered menu in chat.
+- **Use the Codex CLI or IDE extension.** Open Codex issues report that the desktop app (especially on Windows) may ignore per-agent models or not let skills pick named agents.
+- If you imported your Claude Code setup into Codex earlier, remove any old imported devpipe agents and skills so they don't clash with the `devpipe_*` ones.
+
 ## Use
 
 | Command | What it does |

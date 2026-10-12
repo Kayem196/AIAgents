@@ -158,6 +158,25 @@ Describe 'Eval case <Name>' -ForEach $evalCases {
     }
 }
 
+Describe 'Codex edition' {
+    It 'is regenerated from the current Claude sources (run maintenance/Build-CodexPlugin.ps1)' {
+        $script = Join-Path $root 'maintenance' 'Build-CodexPlugin.ps1'
+        $out = & pwsh -NoProfile -File $script -Check 2>&1
+        $LASTEXITCODE | Should -Be 0 -Because ($out -join "`n")
+    }
+    It 'has one Codex agent per Claude agent, each with the required keys' {
+        $claude = (Get-ChildItem (Join-Path $plugin 'agents') -Filter *.md).Count
+        $tomls = Get-ChildItem (Join-Path $plugin 'codex' 'agents') -Filter *.toml
+        $tomls.Count | Should -Be $claude
+        foreach ($t in $tomls) {
+            $text = Get-Content -Raw $t.FullName
+            foreach ($key in 'name', 'description', 'developer_instructions', 'model', 'model_reasoning_effort', 'sandbox_mode') {
+                $text | Should -Match "(?m)^$key = " -Because "$($t.Name) needs '$key'"
+            }
+        }
+    }
+}
+
 Describe 'Release hygiene' {
     It 'plugin.json has a SemVer version that CHANGELOG.md documents' {
         $version = (Get-Content -Raw (Join-Path $plugin '.claude-plugin' 'plugin.json') | ConvertFrom-Json).version

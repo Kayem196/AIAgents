@@ -4,6 +4,17 @@ All notable changes to devpipe. Format: [Keep a Changelog](https://keepachangelo
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-10-12
+### Added
+- **OpenAI Codex support** from the same repo. `maintenance/Build-CodexPlugin.ps1` generates a Codex edition from the Claude Code sources, so there's still one source of truth:
+  - the 12 agents as Codex custom agents (`devpipe_*`), with models, reasoning effort and sandbox mapped via `maintenance/codex-map.json`
+  - `ship` and `new-agent` with a Codex translation preamble (`spawn_agent`/`wait_agent`, `send_input` for warm agents, `request_user_input` or a numbered menu for gates)
+  - a new `install-agents` skill that copies the agents to `~/.codex/agents/devpipe/` (Codex plugins can't ship agents), also set as the plugin's onboarding skill
+  - `.codex-plugin/plugin.json`, which points Codex at the generated skills; Claude Code is unaffected
+- The Codex `ship` checks the installed agents against the plugin version and reinstalls them after an upgrade
+- The reviewer and auditor run read-only in Codex and return their reports for the orchestrator to save; the orchestrator checks `git status` after them
+- CI fails if the Codex edition is stale; the Codex research is saved in `docs/audits/2026-10/codex-*.md`
+
 ## [0.4.0] - 2026-10-12
 Speed. After real use, every step was taking far too long. The causes were cold starts (each agent re-read everything), slow document writing and repeated test runs.
 
