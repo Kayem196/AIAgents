@@ -1,7 +1,7 @@
 {
   "name": "devpipe",
-  "version": "0.5.0",
-  "description": "A team of specialist subagents covering the full software lifecycle (requirements, scope, architecture, threat modelling, planning, test-first build with code review, security audit, docs), orchestrated by /devpipe:ship with human approval gates. Stack packs for Roblox/Luau, TypeScript, Python, PowerShell and Microsoft Graph.",
+  "version": "0.6.0",
+  "description": "A team of specialist subagents covering the full software lifecycle (requirements, scope, architecture, threat modelling, planning, test-first build with code review, security audit, docs), with a results-first orchestrator (/devpipe:ship) that consults specialists only where size and risk call for it, plus the full gated pipeline (/devpipe:full). Stack packs for Roblox/Luau, TypeScript, Python, PowerShell and Microsoft Graph.",
   "keywords": [
     "sdlc",
     "agents",

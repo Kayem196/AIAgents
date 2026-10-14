@@ -117,6 +117,7 @@ $codexPreamble = @"
 > | SendMessage to an agent ID (warm agents) | ``send_input`` (or ``followup_task``) to that agent's id. Don't close warm agents mid-milestone; ``close_agent`` them when the milestone ends. |
 > | AskUserQuestion | ``request_user_input`` if it's available (Plan mode). Otherwise end your turn with the question and numbered options, and wait for the reply. |
 > | Agent models and effort | Already set in each ``devpipe_*`` agent file. Don't override them. |
+> | ``/devpipe:<skill>`` commands | ```$devpipe:<skill>`` skill mentions (e.g. ``/devpipe:full`` → ```$devpipe:full``) |
 >
 > **Before anything else:** check that the devpipe agents are installed and current. ``$($map.agentsInstallDir)/.version`` must match the ``version`` in ``../../../.codex-plugin/plugin.json``. If it's missing or different, follow the ``devpipe:install-agents`` skill (``../install-agents/SKILL.md``), then tell the user to **start a new Codex session** (agents load at session start) and stop.
 >

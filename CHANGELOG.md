@@ -4,6 +4,19 @@ All notable changes to devpipe. Format: [Keep a Changelog](https://keepachangelo
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-10-14
+**Results first.** In real use the pipeline spent most of its time and usage passing documents between agents. One M365 admin script ran for five days without a usable result, and runs hit usage limits before producing anything. The agents stay exactly as comprehensive; what changed is when they're called.
+
+### Changed
+- **`/devpipe:ship` is now results-first.** The main session builds slice by slice from a one-page plan the human approves, and slice 1 is something runnable, visible or playable (for admin automation, a read-only `-WhatIf` run against real data). Before planning it assesses size and risk, then picks checkpoints to match:
+  - low risk: its own tests only
+  - medium: independent code review on the risky slices
+  - high (money, economy, auth, secrets, personal data, tenant-wide writes, LLM tools): review plus a scoped security audit, with an architect or threat-modeler consult only when the design itself is in question
+  - visual, UX and game-feel slices: **the human** checks them, because agents can't see the screen
+  - risk is re-assessed during the build, and every slice ends committed and working, so running out of usage still leaves a working build
+- **The previous orchestrator is now `/devpipe:full`**, unchanged, for big or high-stakes projects
+- Consulted agents (code-reviewer, security-auditor, architect, threat-modeler, debugger) have a lean-mode note: answer the specific brief briefly, without the full document set
+
 ## [0.5.0] - 2026-10-12
 ### Added
 - **OpenAI Codex support** from the same repo. `maintenance/Build-CodexPlugin.ps1` generates a Codex edition from the Claude Code sources, so there's still one source of truth:

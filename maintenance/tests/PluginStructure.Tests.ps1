@@ -88,15 +88,16 @@ Describe 'Stack pack <Name>' -ForEach $packCases {
     }
 }
 
-Describe 'Orchestrator (ship skill)' {
+Describe 'Orchestrator skill <_>' -ForEach @('ship', 'full') {
     BeforeAll {
-        $ship = Get-Content -Raw (Join-Path $plugin 'skills' 'ship' 'SKILL.md')
+        $ship = Get-Content -Raw (Join-Path $plugin 'skills' $_ 'SKILL.md')
+        $skillName = $_
         $agents = (Get-ChildItem (Join-Path $plugin 'agents') -Filter *.md).BaseName
         $packs = (Get-ChildItem (Join-Path $plugin 'stacks') -Filter *.md).BaseName
     }
     It 'only dispatches agents that exist' {
         $referenced = [regex]::Matches($ship, 'devpipe:([a-z][a-z-]+)') | ForEach-Object { $_.Groups[1].Value } |
-            Where-Object { $_ -notin @('ship', 'new-agent', '<agent>') } | Sort-Object -Unique
+            Where-Object { $_ -notin @('ship', 'full', 'new-agent', '<agent>') } | Sort-Object -Unique
         $referenced | Should -Not -BeNullOrEmpty
         foreach ($a in $referenced) { $agents | Should -Contain $a }
     }
@@ -106,7 +107,7 @@ Describe 'Orchestrator (ship skill)' {
         ($listed | Sort-Object) | Should -Be ($packs | Sort-Object)
     }
     It 'stays small enough to survive context compaction (~5k tokens re-attached)' {
-        (Get-Content -Raw (Join-Path $plugin 'skills' 'ship' 'SKILL.md')).Length | Should -BeLessThan 19000
+        $ship.Length | Should -BeLessThan 19500
     }
 }
 

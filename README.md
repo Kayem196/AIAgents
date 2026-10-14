@@ -1,10 +1,27 @@
 # devpipe: AI software-engineering pipeline
 
-A Claude Code plugin with a specialist agent for each stage of building software, run by one orchestrator command. The orchestrator sizes the job first and runs only the stages that size needs, so a typo fix costs one agent call and a new product gets the full pipeline with approval gates.
+A Claude Code (and Codex) plugin with twelve specialist agents (product analyst, scope guardian, architect, threat modeler, planner, test engineer, coder, code reviewer, debugger, security auditor, docs writer, agent factory) and two ways to use them:
 
+| Command | What it does | Use it for |
+|---|---|---|
+| **`/devpipe:ship <idea or change>`** | **Results first.** The main session builds slice by slice from a one-page plan you approve. Slice 1 is something you can run, see or play. Specialists are consulted **only where this work's size and risk call for it**, and visual or feel checks go to **you**. | Almost everything: fixes, features, new tools and games |
+| **`/devpipe:full <idea>`** | **The heavyweight pipeline.** Every stage is a specialist writing for the next, with three approval gates and per-task test-first review. | Big or high-stakes projects where up-front design is worth hours of agent time |
+
+## How `/devpipe:ship` decides how much rigour to apply
+It sizes the work (tiny / feature / new project), rates the risk, and picks checkpoints to match:
+
+| Risk | Examples | What it adds |
+|---|---|---|
+| **Low** | UI layout, copy, refactors, read-only local tools | Its own tests only, plus *your* check for anything visual |
+| **Medium** | Saved data, external APIs, Roblox remotes, tools other people use | Independent `code-reviewer` on the risky slices |
+| **High** | Money, a player economy, auth, secrets, personal data, tenant-wide M365 writes, LLM agents with tools | Code review **plus** a scoped `security-auditor` before release; `threat-modeler` or `architect` before building when the design itself could be unsafe or isn't obvious |
+
+It re-assesses as it goes: if a "simple" change turns out to touch saved data, it adds the checkpoint and says so. Every slice ends committed and working, so running out of usage mid-run still leaves you with a working build, and `/devpipe:ship resume` continues from `docs/pipeline/STATE.md`.
+
+**Example:** an M365 offboarding script is rated high risk (tenant writes). Slice 1 is a **read-only `-WhatIf` plan run against your real tenant**, so you see real output in the first session. The slices that change accounts come later, behind a code review, with one security audit before you use it for real.
+
+## The full pipeline (`/devpipe:full`)
 ```
-/devpipe:ship "a Roblox tycoon where players build and defend a base"
-
  0. Intake + triage  (orchestrator) stack, size tier, git prefs
  1. product-analyst  sonnet  → 01-requirements.md   stories + testable acceptance criteria
  2. scope-guardian   sonnet  → 02-scope.md          MVP cut, deferred, scope traps
@@ -13,7 +30,7 @@ A Claude Code plugin with a specialist agent for each stage of building software
  4. threat-modeler   opus    → 04-threats.md        STRIDE, security requirements (SR-xx)
     ⛔ GATE B: you approve the design + accepted risks
  5. planner          opus    → 05-tasks.md          small, ordered, testable tasks
- 6. build loop, per task:
+ 6. build loop, per task (agents kept warm):
       test-engineer  sonnet  failing tests first      (orchestrator checks they fail)
       coder          sonnet  make them pass           (orchestrator re-runs them, checks scope)
       code-reviewer  opus    read-only gate; 2 rework rounds, then →
@@ -22,23 +39,7 @@ A Claude Code plugin with a specialist agent for each stage of building software
     ⛔ GATE C: you approve release readiness
  8. docs-writer      sonnet  → README, CHANGELOG, release checklist
 ```
-
-Opus does the work where a mistake would carry through later stages with no human check (design, security, planning, review, debugging). Sonnet drafts what you approve at a gate (requirements, scope) and does well-specified execution, where the reviewer catches mistakes.
-
-**Built for speed (v0.4):** the test-engineer, coder and reviewer stay warm across tasks instead of re-reading everything for each one; every document has a size budget; each task carries its own context so agents don't read whole design docs; the tests run once per checkpoint, not repeatedly; and `STATE.md` logs timestamps for each stage and task, so you can see where the time goes.
-
-## Sizing: which stages run
-
-At intake the orchestrator proposes a tier, shows the stages and a rough agent-call count, and you confirm or change it.
-
-| Tier | For | Runs |
-|---|---|---|
-| trivial | typo, rename, config value, dependency bump | coder, then the orchestrator runs the tests |
-| small | bug fix, small feature or refactor in an existing design | plan → build loop → audit only if a trust boundary is touched |
-| medium | new feature, module or self-contained tool | requirements → architecture → threats (if a trust boundary changes) → Gate B → plan → build → audit → docs |
-| large | new product, game or service | everything above, Gates A, B and C |
-
-Work that handles auth, secrets, purchases, persistence, a player economy, or tenant-wide Microsoft 365 admin changes is moved up a tier, because the threat model is worth its cost there.
+It sizes work into tiers too (trivial / small / medium / large), so `/devpipe:full quick <change>` skips the upstream stages. Opus does the judgement-heavy work no human checks before it cascades; Sonnet drafts what you approve at a gate and does well-specified execution.
 
 ## Install
 
@@ -83,11 +84,9 @@ Then start a new Codex session and run **`$devpipe:install-agents`**. Codex plug
 
 | Command | What it does |
 |---|---|
-| `/devpipe:ship <idea or change>` | Sizes the work, confirms the tier with you, runs the matching stages |
-| `/devpipe:ship quick <change>` | Skip triage: small tier (plan → build loop → audit if needed) |
-| `/devpipe:ship full <idea>` | Skip triage: every stage and all three gates |
-| `/devpipe:ship resume` | Continue after a break or a new session (state is in `docs/pipeline/STATE.md`) |
-| `/devpipe:ship from architecture` | Re-run a stage and everything after it |
+| `/devpipe:ship <idea or change>` | Results first: assess size and risk, one-page plan, build slice by slice, specialists only where needed |
+| `/devpipe:ship resume` | Continue after a break, a new session or running out of usage (state in `docs/pipeline/STATE.md`) |
+| `/devpipe:full <idea>` | The heavyweight pipeline, every stage and gate (also `quick <change>`, `full <idea>`, `resume`, `from <stage>`) |
 | `/devpipe:new-agent <description>` | Have `agent-smith` write a new specialist or stack pack |
 
 You can also call any specialist on its own, e.g. *"use devpipe:security-auditor on this repo"* or *"have devpipe:architect review this design"*.

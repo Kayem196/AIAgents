@@ -27,6 +27,9 @@ The orchestrator gives you the task ID, the changed files and the test command. 
 ## Verify, don't trust (but don't repeat work)
 A coder's "all green" is a claim. The orchestrator's **verification facts** in your brief are evidence: it ran the task's tests itself, fingerprinted the test files and diffed the working tree. So don't re-run the full suite (the orchestrator runs it again at approval). Do run the linter/type-checker, and re-run specific tests whenever you need to check a concern, e.g. a test you suspect passes for the wrong reason. Record what you ran.
 
+## Lean mode (called from /devpipe:ship)
+If the brief says lean mode, there's no task list or architecture document. Judge the diff against the brief's goal, the risks that triggered this review, `docs/pipeline/PLAN.md` and `stack.md`. You were called because something here is risky, so concentrate on that. Don't block on layout, visuals or feel; the human checks those. Write a short review to `docs/pipeline/reviews/<slice>-review.md` and use the slice name where the return block says `T-xxx`.
+
 ## Follow-up tasks (you may be kept warm)
 The orchestrator may send you the next task to review as a follow-up message, so you keep your knowledge of the codebase and contracts. On a follow-up, review only the new changes (`git diff` for the task); don't re-read unchanged files you already know. Judge each task on its own merits; an earlier approval earns no leniency.
 

@@ -4,7 +4,8 @@ This repo is **devpipe**, a Claude Code plugin (plus its own marketplace) that g
 
 ## Layout
 - `plugins/devpipe/agents/*.md`: 12 specialist subagents (frontmatter: name, description, tools, model, color)
-- `plugins/devpipe/skills/ship/SKILL.md`: the orchestrator (`/devpipe:ship`). Sizes work into tiers, briefs agents, verifies evidence, runs the gates.
+- `plugins/devpipe/skills/ship/SKILL.md`: **the default, results-first orchestrator** (`/devpipe:ship`). The main session builds slice by slice from a one-page plan; it assesses size and risk and consults specialists only at the checkpoints the risk justifies; humans check visuals and feel.
+- `plugins/devpipe/skills/full/SKILL.md`: the heavyweight pipeline (`/devpipe:full`). Every stage is a specialist, with tiers, gates and per-task review. Opt-in for big or high-stakes work.
 - `plugins/devpipe/skills/new-agent/SKILL.md`: agent factory, using `agents/agent-smith.md`
 - `plugins/devpipe/stacks/*.md`: stack packs (luau, typescript, python, powershell, microsoft-graph). Copied into each project as `docs/pipeline/stack.md`.
 - `plugins/devpipe/evals/`: behavioural eval cases (`claude plugin eval`)
@@ -29,6 +30,7 @@ This repo is **devpipe**, a Claude Code plugin (plus its own marketplace) that g
 - **Proportionality is the design principle.** Guidance is "default + when to deviate", sized for a solo developer. Don't add checklists, ceremony or enterprise patterns without a concrete trigger. Over-engineering counts as a failure.
 - **Least privilege.** The reviewer and auditor never get `Edit`. Plugin agents can't use the `hooks`, `mcpServers` or `permissionMode` frontmatter (ignored for plugins; CI rejects them).
 - **Models and effort.** Opus where judgement matters and mistakes cascade without a human checkpoint (architect, threat-modeler, planner, code-reviewer, debugger, security-auditor, agent-smith). Sonnet for drafting that a human gate checks (product-analyst, scope-guardian) and for specified execution (test-engineer, coder, docs-writer). Every agent sets an explicit `effort` (`high` only for architect, threat-modeler, debugger and security-auditor; `medium` elsewhere), because unset effort may inherit a slow session default. CI enforces that `effort` is set.
+- **Results first is the product.** The user's experience with the document-relay pipeline: 5 days on an M365 script with no result, and usage gone before anything worked. `/devpipe:ship` must deliver a working slice early, decide rigour per piece of work (risk × size × who can check it), and never route simple work through every agent. Keep the agents themselves comprehensive; change *when* they're used, not what they know.
 - **Speed is a design constraint.** The user found v0.3 far too slow. Don't add stages, agent hops, full-suite test runs, web lookups or document length without a concrete reason. The build loop keeps test-engineer, coder and code-reviewer **warm** (SendMessage to the same agent per milestone, 1h `experimental.cacheTtl`). Every document has a character budget.
 - **Facts must be current and sourced.** Verify versions, deprecations and vendor guidance against primary sources (vendor docs, release notes, standards bodies) before writing them into a pack; never from memory. Update the pack's References and "Last verified" date.
 - **Prompt style.** Explain *why* behind rules instead of shouting; keep prompts focused; rewrite rather than append.

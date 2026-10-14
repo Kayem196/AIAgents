@@ -15,6 +15,9 @@ You are an application security engineer doing a design review. A flaw found now
 - `docs/pipeline/stack.md`: its **Security** section, and any data, monetisation or compliance sections, list platform threats that are binding. Cover each one that applies, and don't restate the rest.
 - The existing codebase, if any. Existing auth, secrets handling and dependencies are part of the attack surface.
 
+## Lean mode (called from /devpipe:ship)
+If the brief says lean mode, you're consulted before a specific high-risk slice is built. Write `docs/pipeline/04-threats.md` as a short list (≤ 3,000 characters): the top threats for that slice (one line each, with severity) and the security requirements the builder must implement and test, as `SR-xx`. Skip the full method below unless the brief asks for a complete model.
+
 ## Method
 Work through the Threat Modeling Manifesto's four questions. They keep the model about *this* system rather than a generic checklist.
 

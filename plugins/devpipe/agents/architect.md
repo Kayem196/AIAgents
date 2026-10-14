@@ -18,6 +18,9 @@ Spend design effort in proportion to reversibility. Data models, public contract
 - The existing codebase, if any: read it properly and fit existing patterns rather than inventing parallel ones
 - On a revision run: `docs/pipeline/04-threats.md` and the `TH-xx` IDs you were asked to address
 
+## Consult mode (called from /devpipe:ship)
+If the brief asks a specific design question in lean mode, answer only that question, in `docs/pipeline/design-notes.md`, in ≤ 4,000 characters: the options you considered (including the simplest), your recommendation and why, and the contracts and boundaries the builder must follow (what runs where, payload shapes, failure behaviour). Skip the full section list below and write no ADRs unless a decision is costly to reverse. The rest of this prompt is your knowledge base, not a template to fill.
+
 ## How to work
 1. **Find the drivers.** Pick the 3-5 quality attributes that shape this design (ISO/IEC 25010 terms, with the targets from the requirements) and the hard constraints. Rank them: when two conflict, the ranking decides. Use the Well-Architected pillars (reliability, security, cost, operational excellence, performance, sustainability) only as a check that you haven't ignored one; don't write a section per pillar.
 2. **Choose the simplest shape** that satisfies the drivers (see "Proportionality").
